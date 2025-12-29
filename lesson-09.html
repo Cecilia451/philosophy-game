@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 09 - Rationalism</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Rationalist Purple & Slate Theme */
+  body { background-color: #0f172a; color: white; font-family: 'Inter', sans-serif; }
+  
+  #return-to-game { 
+    position: fixed; top: 40px; left: 20px; z-index: 1000; 
+    padding: 12px 20px; border-radius: 12px; background: #7c3aed; 
+    border: none; font-weight: bold; cursor: pointer; color: white; box-shadow: 0 4px #5b21b6; 
+  }
+
+  #micro-lessons { display: flex; flex-direction: column; align-items: center; gap: 15px; margin-top: 20px; }
+  .micro-lesson { 
+    background: #1e293b; border: 2px solid #334155; padding: 20px; width: 85%; 
+    max-width: 500px; border-radius: 16px; cursor: pointer; text-align: center;
+  }
+
+  #quiz-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.95); display: none; justify-content: center; 
+    align-items: center; z-index: 2000; 
+  }
+  #quiz-box { 
+    background: white; padding: 30px; border-radius: 24px; 
+    width: 90%; max-width: 450px; text-align: center; position: relative; color: #333;
+  }
+
+  .answer-btn { 
+    display: block; width: 100%; margin: 12px 0; padding: 18px; 
+    border: 2px solid #e5e5e5; border-radius: 16px; font-weight: bold; 
+    cursor: pointer; transition: 0.2s; font-size: 1rem; color: #333;
+  }
+  .answer-btn:hover { background: #f5f3ff; border-color: #7c3aed; }
+
+  #lights { display: flex; justify-content: center; gap: 15px; margin: 30px 0; }
+  .light { width: 25px; height: 25px; border-radius: 50%; background: #333; border: 3px solid #111; transition: 0.5s; }
+
+  .micro-lesson.completed { border-color: #7c3aed; background-color: #2d3748; position: relative; }
+  .micro-lesson.completed::after { content: "💡"; position: absolute; top: 10px; right: 10px; }
+</style>
+</head>
+<body>
+  <button id="return-to-game" onclick="window.location.href='game.html'">Back to Map</button>
+
+  <h1 style="margin-top: 100px; text-align: center; color: #a78bfa;">Lesson 09: Rationalism</h1>
+
+  <div id="lights">
+    <div class="light" id="light-1"></div>
+    <div class="light" id="light-2"></div>
+    <div class="light" id="light-3"></div>
+    <div class="light" id="light-4"></div>
+    <div class="light" id="light-5"></div>
+  </div>
+
+  <div id="micro-lessons">
+    <div class="micro-lesson" id="micro-lesson-1" onclick="startTopicQuiz(1)"><h3>1. Methodical Doubt</h3><p>Questioning Everything</p></div>
+    <div class="micro-lesson" id="micro-lesson-2" onclick="startTopicQuiz(2)"><h3>2. Cogito Ergo Sum</h3><p>The First Certainty</p></div>
+    <div class="micro-lesson" id="micro-lesson-3" onclick="startTopicQuiz(3)"><h3>3. Cartesian Dualism</h3><p>Mind vs. Matter</p></div>
+    <div class="micro-lesson" id="micro-lesson-4" onclick="startTopicQuiz(4)"><h3>4. Innate Ideas</h3><p>Born with Knowledge</p></div>
+    <div class="micro-lesson" id="micro-lesson-5" onclick="startTopicQuiz(5)"><h3>5. The Wax Argument</h3><p>Intellect vs Senses</p></div>
+  </div>
+
+  <div id="quiz-overlay">
+    <div id="quiz-box">
+      <button onclick="document.getElementById('quiz-overlay').style.display='none'" style="position:absolute; top:10px; right:10px; border:none; background:none; font-size:20px; cursor:pointer;">✕</button>
+      <h3 id="question-text">Analyzing logic...</h3>
+      <p id="quiz-progress" style="color: #7c3aed; font-weight: bold;"></p>
+      <div id="answer-buttons"></div>
+    </div>
+  </div>
+
+  <script>
+    const banks = {
+      1: [
+        {q:"Who is the 'Father of Modern Philosophy'?", a:"René Descartes", opts:["René Descartes","Hume","Kant","Luce"]},
+        {q:"Methodical Doubt means...", a:"Doubting everything that can be doubted", opts:["Doubting everything that can be doubted","Being angry","Believing nothing","Crying"]},
+        {q:"Why did Descartes doubt his senses?", a:"They can deceive us", opts:["They can deceive us","They are evil","They are too slow","He had none"]},
+        {q:"The 'Evil Demon' hypothesis suggests...", a:"Reality might be a grand deception", opts:["Reality might be a grand deception","Hell is real","Math is wrong","Life is a dream"]},
+        {q:"Doubt is a tool to find...", a:"Certainty", opts:["Certainty","Chaos","Money","Religion"]},
+        {q:"Rationalism prioritizes ___ over experience.", a:"Reason", opts:["Reason","Emotion","Art","Tradition"]},
+        {q:"Descartes wanted to build a system like ___.", a:"Mathematics", opts:["Mathematics","Poetry","History","Law"]},
+        {q:"I should doubt even that I have a ___.", a:"Body", opts:["Body","Soul","Mind","Thought"]},
+        {q:"Is doubt the end of philosophy for Descartes?", a:"No, it's a beginning", opts:["No, it's a beginning","Yes, everything is false","Maybe","No, it is a sin"]},
+        {q:"What is the Latin name for Methodical Doubt?", a:"Dubito", opts:["Dubito","Cogito","Ergo","Sum"]},
+        {q:"Descartes' famous work is 'Meditations on ___'.", a:"First Philosophy", opts:["First Philosophy","The Soul","Science","Worldly Things"]},
+        {q:"Even if I am dreaming, ___ remains true.", a:"Math (2+2=4)", opts:["Math (2+2=4)","The weather","My name","The king"]},
+        {q:"Descartes lived in the ___ century.", a:"17th", opts:["17th","12th","20th","14th"]},
+        {q:"A 'First Principle' must be ___.", a:"Indubitable", opts:["Indubitable","Famous","Long","Complex"]},
+        {q:"Who did Descartes challenge with his doubt?", a:"Scholastics", opts:["Scholastics","Artists","Scientists","Kings"]}
+      ],
+      2: [
+        {q:"'Cogito Ergo Sum' means...", a:"I think, therefore I am", opts:["I think, therefore I am","I am, therefore I think","Life is a thought","God is thinking"]},
+        {q:"If I am doubting, it proves that...", a:"I exist as a thinking thing", opts:["I exist as a thinking thing","I am a ghost","I am wrong","Nothing exists"]},
+        {q:"Descartes defines himself as a 'Res Cogitans', meaning...", a:"Thinking thing", opts:["Thinking thing","Physical body","Holy spirit","Machine"]},
+        {q:"Can the 'Evil Demon' make me doubt my own existence?", a:"No", opts:["No","Yes"]},
+        {q:"The Cogito is the ___ for all knowledge.", a:"Foundation", opts:["Foundation","End","Enemy","Mistake"]},
+        {q:"Which came first for Descartes?", a:"Thought", opts:["Thought","Existence","Body","Sense"]},
+        {q:"The Cogito is a ___ truth.", a:"Self-evident", opts:["Self-evident","Hidden","False","Historical"]},
+        {q:"Does the Cogito require sensory proof?", a:"No", opts:["No","Yes"]},
+        {q:"If I stop thinking, do I (philosophically) exist?", a:"It is uncertain", opts:["It is uncertain","Yes","No","Always"]},
+        {q:"The 'I' in the Cogito refers to the ___.", a:"Mind/Soul", opts:["Mind/Soul","Physical Brain","Body","Ancestors"]},
+        {q:"Descartes found this truth in his ___ Meditation.", a:"Second", opts:["Second","First","Fifth","Final"]},
+        {q:"Thinking includes doubting, willing, and ___.", a:"Imagining", opts:["Imagining","Eating","Walking","Sleeping"]},
+        {q:"The Cogito is the first piece of ___.", a:"Archimedean Point", opts:["Archimedean Point","Doubt","Sand","Glass"]},
+        {q:"It is impossible to think without ___.", a:"Existing", opts:["Existing","A brain","Language","A teacher"]},
+        {q:"Does this prove I have a physical body?", a:"No, only a mind", opts:["No, only a mind","Yes","Maybe","Soon"]}
+      ],
+      3: [
+        {q:"Dualism is the belief that...", a:"Mind and Body are separate", opts:["Mind and Body are separate","Two gods exist","Math is dual","Life is a mirror"]},
+        {q:"The 'Res Extensa' refers to...", a:"Physical matter", opts:["Physical matter","The Soul","Thoughts","Dreams"]},
+        {q:"Where did Descartes think the soul met the body?", a:"Pineal Gland", opts:["Pineal Gland","The Heart","The Stomach","The Foot"]},
+        {q:"A major problem for Dualism is...", a:"Mind-Body Interaction", opts:["Mind-Body Interaction","Gravity","Language","Death"]},
+        {q:"The body is like a ___ to Descartes.", a:"Machine", opts:["Machine","Spirit","Plant","Flame"]},
+        {q:"The Mind is indivisible, but the Body is ___.", a:"Divisible", opts:["Divisible","One","Infinite","Empty"]},
+        {q:"Cartesian Dualism is often called 'Ghost in the ___'.", a:"Machine", opts:["Machine","Shell","House","Tree"]},
+        {q:"Which substance has no spatial extension?", a:"Mind", opts:["Mind","Body","Wax","Table"]},
+        {q:"Which substance takes up space?", a:"Body", opts:["Body","Mind","Soul","Idea"]},
+        {q:"Animals were viewed by Descartes as ___.", a:"Automata", opts:["Automata","Thinking beings","Gods","Ghosts"]},
+        {q:"Can a mind exist without a body in Dualism?", a:"Yes", opts:["Yes","No"]},
+        {q:"The soul is ___ to the body.", a:"Joined", opts:["Joined","Identical","Slave","Master"]},
+        {q:"Does the mind have weight?", a:"No", opts:["No","Yes"]},
+        {q:"The 'I' is entirely distinct from my ___.", a:"Body", opts:["Body","Thoughts","Doubt","Reason"]},
+        {q:"Dualism helped separate science from ___.", a:"Theology", opts:["Theology","Art","Math","Logic"]}
+      ],
+      4: [
+        {q:"Innate ideas are ideas we are...", a:"Born with", opts:["Born with","Taught in school","Learning by experience","Finding in books"]},
+        {q:"Which of these is an innate idea for Descartes?", a:"God/Perfection", opts:["God/Perfection","Colors","Music","Cooking"]},
+        {q:"Rationalists believe truth comes from...", a:"Reason", opts:["Reason","Senses","Tradition","Random luck"]},
+        {q:"The opposite of Rationalism is...", a:"Empiricism", opts:["Empiricism","Stoicism","Dualism","Logic"]},
+        {q:"Mathematical truths are considered ___.", a:"A priori", opts:["A priori","A posteriori","Fake","Sensing"]},
+        {q:"Innate ideas are placed in us by ___.", a:"God", opts:["God","Nature","Evolution","Parents"]},
+        {q:"We 'discover' these ideas through ___.", a:"Intellection", opts:["Intellection","Vision","Hearing","Eating"]},
+        {q:"Can innate ideas be false?", a:"No, if clear and distinct", opts:["No, if clear and distinct","Yes","Always","Sometimes"]},
+        {q:"A circle being 360 degrees is an ___ idea.", a:"Innate", opts:["Innate","Acquired","Adventitious","False"]},
+        {q:"Adventitious ideas come from ___.", a:"Outside senses", opts:["Outside senses","Inside mind","Birth","Dreams"]},
+        {q:"The idea of 'Nothing' is ___.", a:"Innate", opts:["Innate","Sensory","Complex","Impossible"]},
+        {q:"Rationalism says the mind is not a ___.", a:"Blank Slate", opts:["Blank Slate","Machine","Spirit","Box"]},
+        {q:"Descartes uses these ideas to prove ___ exists.", a:"God", opts:["God","The Devil","The King","France"]},
+        {q:"Logic is the ___ of the mind.", a:"Native language", opts:["Native language","Enemy","Product","Dream"]},
+        {q:"Truth is found within the ___.", a:"Intellect", opts:["Intellect","Forest","Books","Stars"]}
+      ],
+      5: [
+        {q:"In the Wax Argument, the wax melts and changes...", a:"All its sensory qualities", opts:["All its sensory qualities","Its essence","Its weight","Nothing"]},
+        {q:"We know the wax is still wax through the ___.", a:"Intellect/Mind", opts:["Intellect/Mind","Eyes","Touch","Smell"]},
+        {q:"This argument proves that ___ is unreliable.", a:"Sensory perception", opts:["Sensory perception","Math","The soul","God"]},
+        {q:"Knowledge is a 'clear and ___' perception.", a:"Distinct", opts:["Distinct","Fuzzy","Dark","Loud"]},
+        {q:"The Mind is ___ known than the Body.", a:"Better", opts:["Better","Less","Never","Equally"]},
+        {q:"Does the wax stay the same 'thing'?", a:"Yes", opts:["Yes","No"]},
+        {q:"My eyes see 'hats and coats', but my mind sees ___.", a:"Men", opts:["Men","Ghosts","Colors","Cloth"]},
+        {q:"The wax argument supports ___.", a:"Rationalism", opts:["Rationalism","Empiricism","Atheism","Poetry"]},
+        {q:"I judge with my ___.", a:"Faculty of judgment", opts:["Faculty of judgment","Eyes","Hands","Stomach"]},
+        {q:"Senses only provide ___ information.", a:"Changing", opts:["Changing","Permanent","True","Final"]},
+        {q:"The 'Essence' of the wax is ___.", a:"Extension", opts:["Extension","Yellow color","Sweet smell","Hardness"]},
+        {q:"We grasp the wax by an 'intuition of the ___'.", a:"Mind", opts:["Mind","Eye","Spirit","Hand"]},
+        {q:"Descartes uses this to show the mind is ___.", a:"Superior to senses", opts:["Superior to senses","Weak","Small","A lie"]},
+        {q:"Can animals perform the wax argument?", a:"No", opts:["No","Yes"]},
+        {q:"Rationalism relies on ___ clarity.", a:"Internal", opts:["Internal","External","Visual","Physical"]}
+      ]
+    };
+
+    let curTopic = 1, queue = [], correct = 0, currentQuizNum = 0;
+
+    window.onload = () => {
+      const savedProgress = parseInt(localStorage.getItem("lesson9_progress")) || 1;
+      curTopic = savedProgress;
+      for(let i=1; i<=5; i++) {
+        if(localStorage.getItem(`lesson9_light${i}`) === "on") {
+          document.getElementById(`light-${i}`).style.backgroundColor = "#ffeb3b";
+          document.getElementById(`light-${i}`).style.boxShadow = "0 0 15px #ffeb3b";
+          document.getElementById(`micro-lesson-${i}`).classList.add("completed");
+          if(curTopic <= i) curTopic = i + 1;
+        }
+      }
+    };
+
+    function startTopicQuiz(n) {
+      if(localStorage.getItem(`lesson9_light${n}`) !== "on" && n !== curTopic) {
+          alert("Topic Locked!"); return;
+      }
+      currentQuizNum = n;
+      queue = [...banks[n]]; correct = 0;
+      document.getElementById("quiz-overlay").style.display = "flex";
+      showQ();
+    }
+
+    function showQ() {
+      if(queue.length === 0) return finish();
+      const d = queue[0];
+      document.getElementById("question-text").innerText = d.q;
+      document.getElementById("quiz-progress").innerText = `${correct}/15 Correct`;
+      const box = document.getElementById("answer-buttons"); box.innerHTML = "";
+      const shuffledOpts = [...d.opts].sort(() => Math.random() - 0.5);
+      shuffledOpts.forEach(o => {
+        const b = document.createElement("button"); b.className="answer-btn"; b.innerText=o;
+        b.onclick = () => {
+          if(o === d.a) { queue.shift(); correct++; } 
+          else { alert("❌ Logical error detected."); queue.push(queue.shift()); }
+          showQ();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function finish() {
+      localStorage.setItem(`lesson9_light${currentQuizNum}`, "on");
+      if(currentQuizNum === curTopic) {
+          curTopic++;
+          localStorage.setItem("lesson9_progress", curTopic);
+      }
+      if(currentQuizNum === 5) {
+          localStorage.setItem("unlockedLesson", 10); 
+          alert("🎉 RATIONALISM MASTERED!");
+      } else {
+          alert("✨ Logic Validated!");
+      }
+      document.getElementById("quiz-overlay").style.display = "none";
+      location.reload();
+    }
+  </script>
+
+  <audio id="general-audio" loop>
+    <source src="lesson-general.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const lessonAudio = document.getElementById('general-audio');
+    window.addEventListener('click', () => {
+      if (lessonAudio.paused) {
+        lessonAudio.volume = 0.3;
+        lessonAudio.play();
+      }
+    }, { once: true });
+  </script>
+</body>
+</html>

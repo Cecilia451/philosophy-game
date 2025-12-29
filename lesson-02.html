@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 02 - Socrates</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #return-to-game { 
+    position: fixed; top: 40px; left: 20px; z-index: 1000; 
+    padding: 12px 20px; border-radius: 12px; background: #42a5f5; 
+    border: none; font-weight: bold; cursor: pointer; color: white; box-shadow: 0 4px #1e88e5; 
+  }
+  #return-to-game:active { transform: translateY(2px); box-shadow: 0 2px #1e88e5; }
+
+  #quiz-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.95); display: none; justify-content: center; 
+    align-items: center; z-index: 2000; 
+  }
+  #quiz-box { 
+    background: white; padding: 30px; border-radius: 24px; 
+    width: 90%; max-width: 450px; text-align: center; position: relative; 
+  }
+  #quit-quiz { position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 28px; cursor: pointer; color: #bbb; }
+
+  .answer-btn { 
+    display: block; width: 100%; margin: 12px 0; padding: 18px; 
+    border: 2px solid #e5e5e5; border-radius: 16px; font-weight: bold; 
+    cursor: pointer; transition: 0.2s; font-size: 1rem; 
+  }
+  .answer-btn:hover { background: #e3f2fd; border-color: #42a5f5; }
+
+  #lights { display: flex; justify-content: center; gap: 15px; margin: 30px 0; }
+  .light { width: 25px; height: 25px; border-radius: 50%; background: #333; border: 3px solid #111; transition: 0.5s; }
+
+  .micro-lesson.completed { border-color: #4caf50; background-color: #e8f5e9; position: relative; }
+  .micro-lesson.completed::after { content: "✅"; position: absolute; top: 10px; right: 10px; }
+</style>
+</head>
+<body>
+  <button id="return-to-game" onclick="window.location.href='game.html'">Back to Map</button>
+
+  <h1 class="game-title" style="margin-top: 120px; text-align: center;">Lesson 02: Socrates</h1>
+
+  <div id="micro-lessons">
+    <div class="micro-lesson" id="micro-lesson-1" onclick="startTopicQuiz(1)"><h3>1. Socratic Method</h3><p>Questioning Wisdom</p></div>
+    <div class="micro-lesson" id="micro-lesson-2" onclick="startTopicQuiz(2)"><h3>2. The Oracle</h3><p>"I know nothing"</p></div>
+    <div class="micro-lesson" id="micro-lesson-3" onclick="startTopicQuiz(3)"><h3>3. Irony</h3><p>Pretended Ignorance</p></div>
+    <div class="micro-lesson" id="micro-lesson-4" onclick="startTopicQuiz(4)"><h3>4. Virtue</h3><p>Knowledge is Goodness</p></div>
+    <div class="micro-lesson" id="micro-lesson-5" onclick="startTopicQuiz(5)"><h3>5. The Trial</h3><p>The Hemlock Cup</p></div>
+  </div>
+
+  <div id="quiz-overlay">
+    <div id="quiz-box">
+      <button id="quit-quiz" onclick="quitQuiz()">✕</button>
+      <h2 id="question-text">Question Loading...</h2>
+      <div id="answer-buttons"></div>
+      <p id="quiz-progress" style="color: #666; font-weight: bold;">0/15 Correct</p>
+    </div>
+  </div>
+
+  <div id="lights">
+    <div class="light" id="light-1"></div><div class="light" id="light-2"></div>
+    <div class="light" id="light-3"></div><div class="light" id="light-4"></div>
+    <div class="light" id="light-5"></div>
+  </div>
+  
+  <img id="luce" src="assets/luce/luce-neutral.png" alt="Luce" style="display:block; margin: 0 auto 40px; width: 140px;">
+  <script>
+    const banks = {
+      1: [
+        {q:"What is the Socratic Method?", a:"Asking questions", opts:["Asking questions","Giving lectures","Writing books","Silence"]},
+        {q:"Who was Socrates' famous student?", a:"Plato", opts:["Plato","Aristotle","Homer","Alexander"]},
+        {q:"Where did Socrates live?", a:"Athens", opts:["Athens","Sparta","Rome","Troy"]},
+        {q:"A Socratic dialogue is a...", a:"Conversation", opts:["Conversation","Speech","Monologue","Song"]},
+        {q:"Socrates compared himself to a...", a:"Midwife", opts:["Midwife","King","Merchant","Farmer"]},
+        {q:"What is 'Elenchus'?", a:"Cross-examination", opts:["Cross-examination","A type of food","A city","A god"]},
+        {q:"Did Socrates write his own books?", a:"No", opts:["No","Yes","Only one","Many"]},
+        {q:"He was called the ___ of Athens.", a:"Gadfly", opts:["Gadfly","Lion","Eagle","King"]},
+        {q:"He taught by...", a:"Asking questions", opts:["Asking questions","Giving tests","Painting","Building"]},
+        {q:"What was he searching for?", a:"Definitions", opts:["Definitions","Money","Gold","War"]},
+        {q:"Is the Socratic Method used today?", a:"Yes", opts:["Yes","No","Only in space","Never"]},
+        {q:"Socrates wanted to find...", a:"Truth", opts:["Truth","Lies","Wealth","Power"]},
+        {q:"He challenged the city's...", a:"Wise men", opts:["Wise men","Children","Cooks","Sailors"]},
+        {q:"His mother was a...", a:"Midwife", opts:["Midwife","Queen","Teacher","Slave"]},
+        {q:"Which student wrote 'The Apology'?", a:"Plato", opts:["Plato","Aristotle","Nietzsche","Luce"]}
+      ],
+      2: [
+        {q:"What did the Oracle say about Socrates?", a:"He was the wisest", opts:["He was the wisest","He was a fool","He was a god","He was a king"]},
+        {q:"Where was the Oracle located?", a:"Delphi", opts:["Delphi","Athens","Sparta","Olympus"]},
+        {q:"Socrates said: 'I know...'", a:"That I know nothing", opts:["That I know nothing","Everything","The future","The gods"]},
+        {q:"Why was he the wisest?", a:"He knew his ignorance", opts:["He knew his ignorance","He read many books","He was old","He was rich"]},
+        {q:"Wisdom starts with admitting...", a:"Ignorance", opts:["Ignorance","Superiority","Wealth","Strength"]},
+        {q:"He tested the Oracle by talking to...", a:"Politicians", opts:["Politicians","Animals","Children","Ghosts"]},
+        {q:"He found that 'experts' actually...", a:"Knew very little", opts:["Knew very little","Knew everything","Were gods","Were robots"]},
+        {q:"The Oracle's god was...", a:"Apollo", opts:["Apollo","Zeus","Hades","Ares"]},
+        {q:"Socrates conclude that God alone is...", a:"Wise", opts:["Wise","Strong","Fast","Rich"]},
+        {q:"True knowledge requires...", a:"Reasoning", opts:["Reasoning","Guessing","Believing","Sleeping"]},
+        {q:"True wisdom involves...", a:"Humility", opts:["Humility","Pride","Magic","Anger"]},
+        {q:"His 'inner voice' was called a...", a:"Daemon", opts:["Daemon","Ghost","Angel","Robot"]},
+        {q:"Socrates sought a man ___ than himself.", a:"Wiser", opts:["Wiser","Taller","Stronger","Richer"]},
+        {q:"He quested for wisdom for...", a:"Most of his life", opts:["Most of his life","One day","A week","A month"]},
+        {q:"Did he believe the Oracle?", a:"He questioned it", opts:["He questioned it","Yes instantly","No","He laughed"]}
+      ],
+      3: [
+        {q:"Socratic Irony is...", a:"Pretending to be ignorant", opts:["Pretending to be ignorant","Sarcasm","A joke","Being mean"]},
+        {q:"Why use irony?", a:"To reveal others' ignorance", opts:["To reveal others' ignorance","To lie","To look smart","To be funny"]},
+        {q:"He acted like a...", a:"Student", opts:["Student","Master","King","God"]},
+        {q:"Irony leads to...", a:"Truth", opts:["Truth","Confusion only","Anger","Lies"]},
+        {q:"Who hated his irony most?", a:"The Sophists", opts:["The Sophists","Children","His family","The King"]},
+        {q:"Irony is a tool for...", a:"Teaching", opts:["Teaching","War","Cooking","Art"]},
+        {q:"He asked for 'help' to...", a:"Expose contradictions", opts:["Expose contradictions","Build a house","Eat","Get money"]},
+        {q:"Was Socrates actually ignorant?", a:"No", opts:["No","Yes","Only in math","Always"]},
+        {q:"Irony breaks down...", a:"False pride", opts:["False pride","Buildings","Friendships","Laws"]},
+        {q:"He never claimed to be a...", a:"Teacher", opts:["Teacher","Person","Citizen","Soldier"]},
+        {q:"His irony was often...", a:"Humbling", opts:["Humbling","Kind","Rude","Loud"]},
+        {q:"Irony is used in...", a:"The dialogues", opts:["The dialogues","Wars","Math books","Music"]},
+        {q:"He pretended to ___ his opponent.", a:"Admire", opts:["Admire","Hate","Fight","Ignore"]},
+        {q:"Irony makes the other person...", a:"Think harder", opts:["Think harder","Give up","Cry","Sleep"]},
+        {q:"Is irony a form of humor?", a:"Yes", opts:["Yes","No"]}
+      ],
+      4: [
+        {q:"Socrates believed Virtue is...", a:"Knowledge", opts:["Knowledge","Wealth","Power","Luck"]},
+        {q:"No one does evil...", a:"Willingly", opts:["Willingly","On purpose","Fast","Slowly"]},
+        {q:"To know the good is to...", a:"Do the good", opts:["Do the good","Ignore it","Fear it","Sell it"]},
+        {q:"The 'unexamined life' is...", a:"Not worth living", opts:["Not worth living","The best life","Easy","Hard"]},
+        {q:"Evil comes from...", a:"Ignorance", opts:["Ignorance","Strength","Nature","God"]},
+        {q:"Virtue brings...", a:"Happiness", opts:["Happiness","Gold","Pain","War"]},
+        {q:"Should we care for the soul?", a:"Yes", opts:["Yes","No"]},
+        {q:"Socrates focused on ___ philosophy.", a:"Moral", opts:["Moral","Space","Nature","Math"]},
+        {q:"Is it better to suffer wrong or do wrong?", a:"Suffer wrong", opts:["Suffer wrong","Do wrong","Neither","Run away"]},
+        {q:"Virtue is a state of the...", a:"Soul", opts:["Soul","Body","Bank","Army"]},
+        {q:"Can virtue be taught?", a:"Socrates questioned this", opts:["Socrates questioned this","Always","Never","Only by kings"]},
+        {q:"He valued ___ over pleasure.", a:"Wisdom", opts:["Wisdom","Food","Sleep","Games"]},
+        {q:"Courage is a...", a:"Virtue", opts:["Virtue","Vice","Sin","Mistake"]},
+        {q:"Temperance means...", a:"Self-control", opts:["Self-control","Drinking","Speed","Anger"]},
+        {q:"Is virtue more important than money?", a:"Yes", opts:["Yes","No"]}
+      ],
+      5: [
+        {q:"Why was Socrates on trial?", a:"Corrupting the youth", opts:["Corrupting the youth","Theft","Murder","Spying"]},
+        {q:"The other charge was...", a:"Impiety", opts:["Impiety","Tax evasion","Lying","Fighting"]},
+        {q:"How did he die?", a:"Drinking Hemlock", opts:["Drinking Hemlock","Sword","Old age","Fire"]},
+        {q:"Did he try to escape?", a:"No", opts:["No","Yes","Twice","He ran away"]},
+        {q:"The trial was in...", a:"Athens", opts:["Athens","Rome","Sparta","Egypt"]},
+        {q:"His death made him a...", a:"Martyr", opts:["Martyr","King","Villain","Ghost"]},
+        {q:"He was found...", a:"Guilty", opts:["Guilty","Innocent","Not present","Crazy"]},
+        {q:"The jury consisted of...", a:"501 Citizens", opts:["501 Citizens","12 people","One King","The Oracle"]},
+        {q:"He suggested his punishment be...", a:"A free dinner", opts:["A free dinner","Death","Jail","A fine"]},
+        {q:"Hemlock is a...", a:"Poison", opts:["Poison","Medicine","Drink","Fruit"]},
+        {q:"He died surrounded by...", a:"His friends", opts:["His friends","Enemies","Soldiers","Lions"]},
+        {q:"His last words involved a...", a:"Rooster (debt)", opts:["Rooster (debt)","Gold coin","Secret","Curse"]},
+        {q:"He respected the ___ even when unfair.", a:"Laws", opts:["Laws","Kings","Weather","Sophists"]},
+        {q:"Which book records the trial?", a:"The Apology", opts:["The Apology","The Republic","Ethics","The Odyssey"]},
+        {q:"Socrates' death ended the...", a:"Golden Age", opts:["Golden Age","War","Week","Rain"]}
+      ]
+    };
+
+    let curTopic = 1, queue = [], correct = 0, currentQuizNum = 0;
+
+    window.onload = () => {
+      const savedProgress = parseInt(localStorage.getItem("lesson2_progress")) || 1;
+      curTopic = savedProgress;
+      for(let i=1; i<=5; i++) {
+        if(localStorage.getItem(`lesson2_light${i}`) === "on") {
+          document.getElementById(`light-${i}`).style.backgroundColor = "#ffeb3b";
+          document.getElementById(`light-${i}`).style.boxShadow = "0 0 15px #ffeb3b";
+          document.getElementById(`micro-lesson-${i}`).classList.add("completed");
+          if(curTopic <= i) curTopic = i + 1;
+        }
+      }
+    };
+
+    function startTopicQuiz(n) {
+      if(localStorage.getItem(`lesson2_light${n}`) !== "on" && n !== curTopic) {
+          alert("Topic Locked!"); return;
+      }
+      currentQuizNum = n;
+      queue = [...banks[n]]; correct = 0;
+      document.getElementById("quiz-overlay").style.display = "flex";
+      showQ();
+    }
+
+    function showQ() {
+      if(queue.length === 0) return finish();
+      const d = queue[0];
+      document.getElementById("question-text").innerText = d.q;
+      document.getElementById("quiz-progress").innerText = `${correct}/15 Correct`;
+      const box = document.getElementById("answer-buttons"); box.innerHTML = "";
+      
+      // SHUFFLE LOGIC: Mix up the options
+      const shuffledOpts = [...d.opts].sort(() => Math.random() - 0.5);
+
+      shuffledOpts.forEach(o => {
+        const b = document.createElement("button"); b.className="answer-btn"; b.innerText=o;
+        b.onclick = () => {
+          if(o === d.a) { queue.shift(); correct++; } 
+          else { alert("❌ Wrong! Pushed to end."); queue.push(queue.shift()); }
+          showQ();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function finish() {
+      localStorage.setItem(`lesson2_light${currentQuizNum}`, "on");
+      if(currentQuizNum === curTopic) {
+          curTopic++;
+          localStorage.setItem("lesson2_progress", curTopic);
+      }
+      if(currentQuizNum === 5) localStorage.setItem("unlockedLesson", 3);
+      document.getElementById("quiz-overlay").style.display = "none";
+      alert("✨ Topic Mastered!");
+      location.reload();
+    }
+
+    function quitQuiz() { if(confirm("Quit?")) document.getElementById("quiz-overlay").style.display="none"; }
+  </script>
+
+  <audio id="general-audio" loop>
+  <source src="lesson-general.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const lessonAudio = document.getElementById('general-audio');
+
+  // Music triggers on the first interaction
+  window.addEventListener('click', () => {
+    if (lessonAudio.paused) {
+      lessonAudio.volume = 0.3; // Kept low (30%) so it doesn't distract from reading
+      lessonAudio.play();
+      console.log("General lesson music started.");
+    }
+  }, { once: true });
+</script>
+</body>
+</html>

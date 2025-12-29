@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 12 - Applied Ethics</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  :root { --accent: #00d2ff; --bg: #0f172a; }
+  body { background-color: var(--bg); color: white; font-family: 'Inter', sans-serif; text-align: center; margin: 0; padding-bottom: 50px; }
+  
+  #return-to-game { 
+    position: fixed; top: 40px; left: 20px; z-index: 1000; 
+    padding: 12px 20px; border-radius: 12px; background: #1e293b; 
+    border: 1px solid var(--accent); font-weight: bold; cursor: pointer; color: var(--accent); 
+  }
+
+  .micro-lesson { 
+    background: #1e293b; border: 1px solid #334155; padding: 20px; width: 85%; 
+    max-width: 500px; border-radius: 16px; cursor: pointer; margin: 10px auto;
+  }
+  .micro-lesson.completed { border-color: #22c55e; background: #064e3b; }
+
+  #reflection-ui { display: none; text-align: left; max-width: 600px; margin: 0 auto; padding: 20px; padding-bottom: 100px; }
+  .reflect-q { margin-bottom: 25px; background: #1e293b; padding: 15px; border-radius: 12px; border-left: 4px solid var(--accent); }
+  
+  textarea, input[type="email"] { 
+    width: 100%; box-sizing: border-box; margin-top: 10px; border-radius: 8px; 
+    background: #0f172a; color: white; border: 1px solid #334155; padding: 12px; font-family: inherit;
+  }
+  input[type="email"]:focus { border-color: var(--accent); outline: none; }
+
+  #submit-btn { 
+    background: var(--accent); color: #000; border: none; padding: 15px 40px; 
+    border-radius: 30px; font-weight: bold; cursor: pointer; width: 100%; font-size: 1.1rem;
+  }
+  #submit-btn:hover { background: #fff; }
+
+  #quiz-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(15, 23, 42, 0.98); display: none; justify-content: center; 
+    align-items: center; z-index: 2000; 
+  }
+  #quiz-box { background: #1e293b; padding: 30px; border-radius: 24px; width: 90%; max-width: 450px; }
+  .answer-btn { 
+    display: block; width: 100%; margin: 10px 0; padding: 15px; 
+    border: 1px solid #334155; border-radius: 12px; background: #0f172a; color: white; cursor: pointer; 
+  }
+</style>
+</head>
+<body>
+  <button id="return-to-game" onclick="window.location.href='game.html'">Back to Map</button>
+
+  <div id="main-view">
+    <h1 style="margin-top: 120px;">Lesson 12: Applied Ethics</h1>
+    <div id="micro-lessons">
+        <div class="micro-lesson" id="ml-1" onclick="startTopicQuiz(1)"><h3>1. Digital Ethics & AI</h3><p>15 Questions</p></div>
+        <div class="micro-lesson" id="ml-2" onclick="startTopicQuiz(2)"><h3>2. Biomedical Ethics</h3><p>15 Questions</p></div>
+        <div class="micro-lesson" id="ml-3" onclick="startTopicQuiz(3)"><h3>3. Environmental Ethics</h3><p>15 Questions</p></div>
+        <div class="micro-lesson" id="ml-4" onclick="startTopicQuiz(4)"><h3>4. Economic & Social Ethics</h3><p>15 Questions</p></div>
+        <div class="micro-lesson" id="ml-5" onclick="openReflection()"><h3>5. Final Audit</h3><p>The Personal Archive</p></div>
+    </div>
+  </div>
+
+  <div id="reflection-ui">
+    <h2 style="color: var(--accent);">Final Audit</h2>
+    <p style="color: #94a3b8;">Provide your email to sign your entry into the permanent archive.</p>
+
+    <div class="reflect-q" style="border-left-color: #f59e0b;">
+        <label>Your Email Address (Identity Key):</label>
+        <input type="email" id="player-email" placeholder="email@example.com">
+    </div>
+
+    <div class="reflect-q"><label>1. If an AI can think and feel exactly like a human, should it have the same legal rights as you?</label><textarea id="q1"></textarea></div>
+    <div class="reflect-q"><label>2. If you could push a button to end world hunger but it meant no one could own private business, would you?</label><textarea id="q2"></textarea></div>
+    <div class="reflect-q"><label>3. Is it more important for a law to be "fair" to everyone, or "effective" at keeping people safe?</label><textarea id="q3"></textarea></div>
+    <div class="reflect-q"><label>4. If you knew a lie would make everyone happier and never be found out, is it still "wrong"?</label><textarea id="q4"></textarea></div>
+    <div class="reflect-q"><label>5. What is one thing you believe is "objectively true," even if science can't prove it?</label><textarea id="q5"></textarea></div>
+    
+    <button id="submit-btn" onclick="submitData()">Commit to Archive</button>
+    <p id="status-msg" style="text-align: center; margin-top: 15px; color: var(--accent);"></p>
+  </div>
+
+  <div id="quiz-overlay">
+    <div id="quiz-box">
+      <h3 id="q-text"></h3>
+      <div id="quiz-progress" style="color: var(--accent); margin-bottom: 10px;"></div>
+      <div id="ans-box"></div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxhZAT0a-JJuRNb__vs4qqo1JGspnDxkpYx8IRYsFpdTE-rQd8ajbouifHRIr8dvzhp/exec";
+    
+    const banks = {
+        1: [
+            {q:"The 'Trolley Problem' is now applied to...", a:"Self-driving cars", opts:["Toasters", "Calculators", "Self-driving cars", "Smart TVs"]},
+            {q:"Algorithms that learn bias from humans represent...", a:"Algorithmic Bias", opts:["Algorithmic Bias", "Perfect Logic", "Random Chance", "Nature"]},
+            {q:"Who is responsible if an AI commits a crime?", a:"The 'Responsibility Gap'", opts:["The AI's mother", "The 'Responsibility Gap'", "No one", "The internet"]},
+            {q:"A machine that can think exactly like a human is...", a:"Artificial General Intelligence", opts:["A vacuum", "A ghost", "A calculator", "Artificial General Intelligence"]},
+            {q:"The 'Black Box' problem refers to...", a:"Unexplainable AI decisions", opts:["A broken monitor", "Unexplainable AI decisions", "Secret codes", "Gravity"]},
+            {q:"Using AI to create fake videos is called...", a:"Deepfakes", opts:["High-res", "Pixar", "Deepfakes", "Digital Art"]},
+            {q:"Ethics in social media design often targets...", a:"Dopamine loops", opts:["Dopamine loops", "Eye health", "Battery life", "Speed"]},
+            {q:"Privacy as a 'human right' is challenged by...", a:"Big Data", opts:["Big Data", "Paper books", "Radio", "Old maps"]},
+            {q:"What is 'Digital Sovereignty'?", a:"Control over your data", opts:["Owning a computer", "Control over your data", "Being a king online", "Coding"]},
+            {q:"The Turing Test measures...", a:"Intelligence via conversation", opts:["Intelligence via conversation", "Battery speed", "Weight", "Color accuracy"]},
+            {q:"Nudge Theory in tech is often used to...", a:"Influence behavior", opts:["Break phones", "Improve screen resolution", "Influence behavior", "Save power"]},
+            {q:"Technological Singularity refers to...", a:"AI surpassing human mind", opts:["AI surpassing human mind", "One computer", "The big bang", "The end of electricity"]},
+            {q:"The 'Alignment Problem' is about...", a:"AI goals matching human values", opts:["Screen pixels", "Keyboard rows", "Internet cables", "AI goals matching human values"]},
+            {q:"Data mining without consent violates...", a:"Autonomy", opts:["Autonomy", "Physics", "Gravity", "Biology"]},
+            {q:"Robo-ethics studies...", a:"Human-Robot relationships", opts:["Robot battery life", "Human-Robot relationships", "Metal parts", "Factories"]}
+        ],
+        2: [
+            {q:"The principle of 'Non-maleficence' means...", a:"Do no harm", opts:["Do everything", "Do no harm", "Make money", "Study hard"]},
+            {q:"Informed Consent requires...", a:"Voluntary agreement", opts:["A signature only", "A doctor's order", "Voluntary agreement", "Money"]},
+            {q:"Euthanasia is the Greek word for...", a:"Good death", opts:["Eternal life", "Good death", "Doctor's visit", "Sleep"]},
+            {q:"CRISPR is a technology for...", a:"Gene editing", opts:["Cooking", "Gene editing", "Space flight", "Music"]},
+            {q:"Bioethics was largely shaped by the...", a:"Belmont Report", opts:["New York Times", "The Bible", "Belmont Report", "The King"]},
+            {q:"Surrogacy ethics often discusses...", a:"Commodification of life", opts:["Medicine prices", "Commodification of life", "Hospital beds", "Doctors' pay"]},
+            {q:"Organ transplant lists prioritize...", a:"Medical urgency", opts:["Medical urgency", "Wealth", "Fame", "Age only"]},
+            {q:"Stem cell research is debated because of...", a:"Embryonic status", opts:["Cost", "Embryonic status", "Smell", "Color"]},
+            {q:"Patient confidentiality is also called...", a:"Medical Privacy", opts:["Doctor's Secret", "The Law", "Medical Privacy", "Public Record"]},
+            {q:"The 'Sanctity of Life' argument is often...", a:"Deontological", opts:["Utilitarian", "Random", "Deontological", "Chemical"]},
+            {q:"Placebos in clinical trials test for...", a:"Psychological effect", opts:["Psychological effect", "Poison", "Viral load", "Bone density"]},
+            {q:"Neuroethics studies the...", a:"Human brain and identity", opts:["Leg bones", "Human brain and identity", "Skin cells", "Heart rate"]},
+            {q:"Global health equity focuses on...", a:"Fair access to medicine", opts:["Fair access to medicine", "Doctors' vacations", "Luxury hospitals", "Vitamin sales"]},
+            {q:"Animal testing in medicine is a...", a:"Utilitarian trade-off", opts:["Pure joy", "Requirement for art", "Utilitarian trade-off", "Religious act"]},
+            {q:"The 'Right to Die' is an issue of...", a:"Bodily Autonomy", opts:["Government control", "Public safety", "Bodily Autonomy", "Health insurance"]}
+        ],
+        3: [
+            {q:"Anthropocentrism puts ___ at the center.", a:"Humans", opts:["Trees", "Rocks", "Animals", "Humans"]},
+            {q:"Biocentrism gives value to...", a:"All living things", opts:["All living things", "Only pets", "Only humans", "Insects only"]},
+            {q:"Ecological Footprint measures...", a:"Human impact on nature", opts:["Shoe size", "Mountain height", "Human impact on nature", "Ocean depth"]},
+            {q:"The 'Tragedy of the Commons' is about...", a:"Overusing shared resources", opts:["Poor people", "Overusing shared resources", "Common cold", "Old books"]},
+            {q:"Intergenerational Justice is duty to...", a:"Future people", opts:["Dead ancestors", "Our parents", "Future people", "The current King"]},
+            {q:"Deep Ecology argues for...", a:"Intrinsic value of nature", opts:["Building deeper mines", "Deeper oceans", "Submarines", "Intrinsic value of nature"]},
+            {q:"Speciesism is a term coined by...", a:"Peter Singer", opts:["Bacon", "Aristotle", "Peter Singer", "Plato"]},
+            {q:"Sustainable development meets...", a:"Current and future needs", opts:["Only current needs", "Current and future needs", "Only future needs", "The King's needs"]},
+            {q:"Climate Change ethics focuses on...", a:"Responsibility and Justice", opts:["The price of sun", "Responsibility and Justice", "Ice cubes", "Wind speed"]},
+            {q:"Environmental Racism refers to...", a:"Pollution hitting minorities harder", opts:["Pollution hitting minorities harder", "Dirty cars", "Bad weather", "Plant colors"]},
+            {q:"The Precautionary Principle says...", a:"Avoid risks if unsure", opts:["Take every risk", "Avoid risks if unsure", "Wait for proof", "Do nothing"]},
+            {q:"Rewilding is the process of...", a:"Restoring natural ecosystems", opts:["Hunting animals", "Restoring natural ecosystems", "Building zoos", "Planting plastic"]},
+            {q:"Carbon Credits are used to...", a:"Offset emissions", opts:["Offset emissions", "Buy coal", "Paint trees", "Pay for air"]},
+            {q:"Animal Rights activists often reject...", a:"Instrumental value", opts:["Instrumental value", "Intrinsic value", "Kindness", "Life"]},
+            {q:"The 'Land Ethic' was written by...", a:"Aldo Leopold", opts:["John Muir", "Aldo Leopold", "Charles Darwin", "Einstein"]}
+        ],
+        4: [
+            {q:"Distributive Justice asks how to...", a:"Fairly share resources", opts:["Fairly share resources", "Punish theft", "Build roads", "Print money"]},
+            {q:"Utilitarianism in economics seeks...", a:"Greatest good for the most", opts:["The most for the rich", "Greatest good for the most", "Equality for all", "Safety for kings"]},
+            {q:"Rawls' 'Veil of Ignorance' is a tool for...", a:"Fairness", opts:["Hiding facts", "Magic", "Fairness", "Science"]},
+            {q:"Corporate Social Responsibility (CSR) means...", a:"Businesses helping society", opts:["Paying no taxes", "Businesses helping society", "Making only profit", "Hiring friends"]},
+            {q:"The 'Gender Pay Gap' is an issue of...", a:"Equity", opts:["Biology", "Math", "Equity", "History"]},
+            {q:"Affirmative Action is designed to...", a:"Redress past discrimination", opts:["Redress past discrimination", "Start wars", "Stop school", "Lower taxes"]},
+            {q:"Minimum Wage debates often balance...", a:"Rights vs Market efficiency", opts:["Food vs Water", "Rights vs Market efficiency", "Books vs Clothes", "Day vs Night"]},
+            {q:"Consumer Ethics involves...", a:"Buying responsibly", opts:["Buying responsibly", "Shopping all day", "Stealing", "Eating only fruit"]},
+            {q:"Wealth redistribution is often...", a:"Socialist/Liberal leaning", opts:["Socialist/Liberal leaning", "Conservative leaning", "Fascist", "Anarchist"]},
+            {q:"Property Rights are fundamental to...", a:"Lockean Liberalism", opts:["Lockean Liberalism", "Nihilism", "Existentialism", "Stoicism"]},
+            {q:"The 'Gig Economy' raises questions about...", a:"Worker rights", opts:["Gigabyte speed", "Worker rights", "Music shows", "Phone apps"]},
+            {q:"Whistleblowing is the act of...", a:"Reporting wrongdoing", opts:["Reporting wrongdoing", "Playing a flute", "Winning a game", "Sleeping"]},
+            {q:"Universal Basic Income (UBI) is...", a:"Cash for every citizen", opts:["Free libraries", "One big bank", "Cash for every citizen", "No more money"]},
+            {q:"Meritocracy is the belief in...", a:"Success based on ability", opts:["Success based on luck", "Success based on ability", "Success based on family", "Success based on height"]},
+            {q:"Ethics in advertising often forbids...", a:"Deceptive claims", opts:["Deceptive claims", "Bright colors", "Music", "Long videos"]}
+        ]
+    };
+
+    let queue = [], correct = 0, currentQuizNum = 0;
+
+    function startTopicQuiz(n) {
+        currentQuizNum = n;
+        queue = [...banks[n]]; correct = 0;
+        document.getElementById("quiz-overlay").style.display = "flex";
+        showQ();
+    }
+
+    function showQ() {
+        if(queue.length === 0) return finish();
+        const d = queue[0];
+        document.getElementById("q-text").innerText = d.q;
+        document.getElementById("quiz-progress").innerText = `${correct}/15 Correct`;
+        const box = document.getElementById("ans-box"); box.innerHTML = "";
+        
+        [...d.opts].sort(()=>Math.random()-0.5).forEach(o => {
+            const b = document.createElement("button"); b.className="answer-btn"; b.innerText=o;
+            b.onclick = () => { if(o === d.a) { queue.shift(); correct++; showQ(); } else { alert("❌ Incorrect path."); queue.push(queue.shift()); showQ(); } };
+            box.appendChild(b);
+        });
+    }
+
+    function finish() {
+        document.getElementById(`ml-${currentQuizNum}`).classList.add("completed");
+        document.getElementById("quiz-overlay").style.display = "none";
+    }
+
+    function openReflection() {
+        document.getElementById("main-view").style.display = "none";
+        document.getElementById("reflection-ui").style.display = "block";
+    }
+
+    async function submitData() {
+        const email = document.getElementById("player-email").value;
+        const status = document.getElementById("status-msg");
+
+        if (!email || !email.includes("@") || !email.includes(".")) {
+            alert("A valid email is required to commit your entry.");
+            return;
+        }
+
+        const payload = {
+            playerName: email,
+            q1: document.getElementById("q1").value,
+            q2: document.getElementById("q2").value,
+            q3: document.getElementById("q3").value,
+            q4: document.getElementById("q4").value,
+            q5: document.getElementById("q5").value
+        };
+
+        document.getElementById("submit-btn").disabled = true;
+        status.innerText = "Transmitting to Archive...";
+
+        try {
+            await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
+            window.location.href='completion.html';
+        } catch (e) { 
+            alert("Archive connection failed."); 
+            document.getElementById("submit-btn").disabled = false;
+        }
+    }
+  </script>
+
+  <audio id="general-audio" loop>
+  <source src="lesson-general.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const lessonAudio = document.getElementById('general-audio');
+
+  // Music triggers on the first interaction
+  window.addEventListener('click', () => {
+    if (lessonAudio.paused) {
+      lessonAudio.volume = 0.3; // Kept low (30%) so it doesn't distract from reading
+      lessonAudio.play();
+      console.log("General lesson music started.");
+    }
+  }, { once: true });
+</script>
+</body>
+</html>

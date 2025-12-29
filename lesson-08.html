@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 08 - The Scientific Revolution</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Scientific Blueprint/Navy Theme */
+  body { background-color: #0f172a; color: white; font-family: 'Inter', sans-serif; }
+  
+  #return-to-game { 
+    position: fixed; top: 40px; left: 20px; z-index: 1000; 
+    padding: 12px 20px; border-radius: 12px; background: #3949ab; 
+    border: none; font-weight: bold; cursor: pointer; color: white; box-shadow: 0 4px #1a237e; 
+  }
+
+  #micro-lessons { display: flex; flex-direction: column; align-items: center; gap: 15px; margin-top: 20px; }
+  .micro-lesson { 
+    background: #1e293b; border: 2px solid #334155; padding: 20px; width: 85%; 
+    max-width: 500px; border-radius: 16px; cursor: pointer; text-align: center;
+  }
+
+  #quiz-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.95); display: none; justify-content: center; 
+    align-items: center; z-index: 2000; 
+  }
+  #quiz-box { 
+    background: white; padding: 30px; border-radius: 24px; 
+    width: 90%; max-width: 450px; text-align: center; position: relative; color: #333;
+  }
+
+  .answer-btn { 
+    display: block; width: 100%; margin: 12px 0; padding: 18px; 
+    border: 2px solid #e5e5e5; border-radius: 16px; font-weight: bold; 
+    cursor: pointer; transition: 0.2s; font-size: 1rem; color: #333;
+  }
+  .answer-btn:hover { background: #e8eaf6; border-color: #3949ab; }
+
+  #lights { display: flex; justify-content: center; gap: 15px; margin: 30px 0; }
+  .light { width: 25px; height: 25px; border-radius: 50%; background: #333; border: 3px solid #111; transition: 0.5s; }
+
+  .micro-lesson.completed { border-color: #3949ab; background-color: #2d3748; position: relative; }
+  .micro-lesson.completed::after { content: "🔬"; position: absolute; top: 10px; right: 10px; }
+</style>
+</head>
+<body>
+  <button id="return-to-game" onclick="window.location.href='game.html'">Back to Map</button>
+
+  <h1 style="margin-top: 100px; text-align: center; color: #3949ab;">Lesson 08: Scientific Revolution</h1>
+
+  <div id="lights">
+    <div class="light" id="light-1"></div>
+    <div class="light" id="light-2"></div>
+    <div class="light" id="light-3"></div>
+    <div class="light" id="light-4"></div>
+    <div class="light" id="light-5"></div>
+  </div>
+
+  <div id="micro-lessons">
+    <div class="micro-lesson" id="micro-lesson-1" onclick="startTopicQuiz(1)"><h3>1. Novum Organum</h3><p>The New Tool</p></div>
+    <div class="micro-lesson" id="micro-lesson-2" onclick="startTopicQuiz(2)"><h3>2. The Four Idols</h3><p>Errors of the Mind</p></div>
+    <div class="micro-lesson" id="micro-lesson-3" onclick="startTopicQuiz(3)"><h3>3. Inductive Logic</h3><p>Bottom-Up Reasoning</p></div>
+    <div class="micro-lesson" id="micro-lesson-4" onclick="startTopicQuiz(4)"><h3>4. Knowledge is Power</h3><p>Mastery over Nature</p></div>
+    <div class="micro-lesson" id="micro-lesson-5" onclick="startTopicQuiz(5)"><h3>5. The Method</h3><p>Observation & Experiment</p></div>
+  </div>
+
+  <div id="quiz-overlay">
+    <div id="quiz-box">
+      <button onclick="document.getElementById('quiz-overlay').style.display='none'" style="position:absolute; top:10px; right:10px; border:none; background:none; font-size:20px; cursor:pointer;">✕</button>
+      <h3 id="question-text">Scientific Inquiry...</h3>
+      <p id="quiz-progress" style="color: #3949ab; font-weight: bold;"></p>
+      <div id="answer-buttons"></div>
+    </div>
+  </div>
+
+  <script>
+    const banks = {
+      1: [
+        {q:"Who wrote 'Novum Organum'?", a:"Francis Bacon", opts:["Francis Bacon","Aristotle","Plato","Newton"]},
+        {q:"What does 'Novum Organum' mean?", a:"New Tool", opts:["New Tool","Old Book","Starry Night","Great Law"]},
+        {q:"Bacon wanted to replace the logic of...", a:"Aristotle", opts:["Aristotle","Socrates","Descartes","The Church"]},
+        {q:"Bacon's philosophy is known as...", a:"Empiricism", opts:["Empiricism","Rationalism","Stoicism","Idealism"]},
+        {q:"The 'Old Tool' relied too much on...", a:"Deduction/Syllogisms", opts:["Deduction/Syllogisms","Observation","Math","Magic"]},
+        {q:"Bacon believed we must interpret ___.", a:"Nature", opts:["Nature","Ancient books","Dreams","Kings"]},
+        {q:"He is often called the Father of...", a:"The Scientific Method", opts:["The Scientific Method","Modern Art","Biology","Psychology"]},
+        {q:"Bacon lived during the reign of...", a:"Elizabeth I & James I", opts:["Elizabeth I & James I","Henry VIII","Queen Victoria","Napoleon"]},
+        {q:"Bacon believed the mind is like a ___ mirror.", a:"Crooked", opts:["Crooked","Perfect","Clear","Broken"]},
+        {q:"He rejected 'Final Causes' in favor of...", a:"Efficient Causes", opts:["Efficient Causes","Formal Causes","Magic","Luck"]},
+        {q:"Truth is the 'daughter of ___'.", a:"Time", opts:["Time","Logic","Authority","The King"]},
+        {q:"He criticized those who only study ___.", a:"Words", opts:["Words","Plants","Stars","Rocks"]},
+        {q:"Bacon's goal was the 'Great ___'.", a:"Instauration", opts:["Instauration","War","Fire","Wall"]},
+        {q:"He wanted to build a foundation for...", a:"Human utility", opts:["Human utility","Pure logic","Art","Religion"]},
+        {q:"Novum Organum was published in...", a:"1620", opts:["1620","1550","1776","1492"]}
+      ],
+      2: [
+        {q:"Bacon's 'Idols' are...", a:"Mental errors", opts:["Mental errors","Physical statues","Gods","Books"]},
+        {q:"Idols of the Tribe refer to...", a:"Human nature/Senses", opts:["Human nature/Senses","Language","Personal bias","Tradition"]},
+        {q:"Idols of the Cave refer to...", a:"Personal upbringing/Bias", opts:["Personal upbringing/Bias","Human nature","The market","Theater"]},
+        {q:"Idols of the Marketplace refer to...", a:"Language/Words", opts:["Language/Words","Business","Caves","Nature"]},
+        {q:"Idols of the Theater refer to...", a:"False philosophies", opts:["False philosophies","Plays","Churches","Personalities"]},
+        {q:"Which Idol stems from poor use of language?", a:"Marketplace", opts:["Marketplace","Tribe","Cave","Theater"]},
+        {q:"Which Idol stems from following old systems?", a:"Theater", opts:["Theater","Tribe","Cave","Marketplace"]},
+        {q:"Which Idol stems from our limited human biology?", a:"Tribe", opts:["Tribe","Cave","Marketplace","Theater"]},
+        {q:"Bacon says the mind is 'beset' by these...", a:"Idols", opts:["Idols","Demons","Ideas","Facts"]},
+        {q:"We tend to see more ___ in nature than exists.", a:"Order", opts:["Order","Chaos","Animals","Colors"]},
+        {q:"The Cave represents an individual's ___.", a:"Education/Habits", opts:["Education/Habits","Eyesight","House","Wealth"]},
+        {q:"The Marketplace is the most ___ idol.", a:"Troublesome", opts:["Troublesome","Easy","Small","Beautiful"]},
+        {q:"Theater Idols are like ___ on a stage.", a:"Fictions", opts:["Fictions","Facts","Lights","Actors"]},
+        {q:"To reach truth, we must ___ the Idols.", a:"Purge/Avoid", opts:["Purge/Avoid","Worship","Study","Ignore"]},
+        {q:"Bacon's Idols help us practice ___.", a:"Objectivity", opts:["Objectivity","Creativity","Memory","Faith"]}
+      ],
+      3: [
+        {q:"Inductive logic moves from...", a:"Specific to General", opts:["Specific to General","General to Specific","A to B","Left to Right"]},
+        {q:"Bacon's induction requires ___.", a:"Observation", opts:["Observation","Guessing","Reading Aristotle","Prayer"]},
+        {q:"The 'Tables of Investigation' help find...", a:"Forms/Causes", opts:["Forms/Causes","Gold","Food","Enemies"]},
+        {q:"Bacon compares the true scientist to a...", a:"Bee", opts:["Bee","Spider","Ant","Butterfly"]},
+        {q:"The 'Spider' scientist...", a:"Spins webs from itself", opts:["Spins webs from itself","Collects only","Does nothing","Flies"]},
+        {q:"The 'Ant' scientist...", a:"Only collects data", opts:["Only collects data","Spins webs","Thinks too much","Is lazy"]},
+        {q:"The 'Bee' scientist...", a:"Collects and transforms", opts:["Collects and transforms","Is only a worker","Does nothing","Spins webs"]},
+        {q:"Induction seeks to avoid ___ generalizations.", a:"Hasty", opts:["Hasty","Slow","True","Detailed"]},
+        {q:"We must look for 'Negative ___'.", a:"Instances", opts:["Instances","Thoughts","People","Results"]},
+        {q:"One 'No' can disprove a theory; this is...", a:"Eliminative induction", opts:["Eliminative induction","Luck","A mistake","Math"]},
+        {q:"Bacon's method is a 'Ladder of ___'.", a:"Intellect", opts:["Intellect","Gold","Success","Fate"]},
+        {q:"Experience is the only ___.", a:"Guide", opts:["Guide","Enemy","Story","Dream"]},
+        {q:"We must move from 'Sense' to ___.", a:"Axioms", opts:["Axioms","Opinions","Books","Sleep"]},
+        {q:"Induction is the engine of ___.", a:"Science", opts:["Science","Art","Poetry","War"]},
+        {q:"Bacon's induction is a ___ process.", a:"Systematic", opts:["Systematic","Random","Fast","Quiet"]}
+      ],
+      4: [
+        {q:"Bacon's famous slogan is...", a:"Knowledge is Power", opts:["Knowledge is Power","Think for yourself","Life is suffering","Know thyself"]},
+        {q:"The goal of science is to ___ nature.", a:"Command/Control", opts:["Command/Control","Worship","Escape","Ignore"]},
+        {q:"Science should produce 'Fruit', meaning...", a:"Useful inventions", opts:["Useful inventions","Apples","Food for kings","Art"]},
+        {q:"Bacon's 'New Atlantis' describes a...", a:"Scientific Utopia", opts:["Scientific Utopia","City under water","War zone","Library"]},
+        {q:"The research center in New Atlantis is...", a:"Salomon's House", opts:["Salomon's House","Bacon's Lab","The Academy","The Lyceum"]},
+        {q:"Bacon believed science should improve...", a:"The human condition", opts:["The human condition","The king's wealth","Military power","Personal fame"]},
+        {q:"He wanted to restore man's ___ over nature.", a:"Dominion", opts:["Dominion","Friendship","Fear","Distance"]},
+        {q:"'Nature, to be commanded, must be ___.'", a:"Obeyed", opts:["Obeyed","Destroyed","Hidden","Fought"]},
+        {q:"Bacon saw science as a ___ effort.", a:"Collaborative", opts:["Collaborative","Solo","Secret","Royal"]},
+        {q:"He valued ___ over theory.", a:"Utility/Practice", opts:["Utility/Practice","Poetry","Math","Debate"]},
+        {q:"His work influenced the founding of the...", a:"Royal Society", opts:["Royal Society","UN","NASA","Library of Congress"]},
+        {q:"Science is the 'Relief of ___'.", a:"Man's estate", opts:["Man's estate","The king","Sadness","Boredom"]},
+        {q:"Technology is the ___ of science.", a:"Application", opts:["Application","Problem","End","Beginning"]},
+        {q:"Bacon's focus was on ___ benefits.", a:"Practical", opts:["Practical","Spiritual","Hidden","Temporary"]},
+        {q:"He died performing a ___ experiment.", a:"Refrigeration (Snow)", opts:["Refrigeration (Snow)","Chemistry","Gravity","Flight"]}
+      ],
+      5: [
+        {q:"The Scientific Method starts with...", a:"Observation", opts:["Observation","A guess","A book","A king's order"]},
+        {q:"A 'Hypothesis' is a...", a:"Proposed explanation", opts:["Proposed explanation","Proven fact","Lie","Law"]},
+        {q:"___ is used to test the hypothesis.", a:"Experimentation", opts:["Experimentation","Thinking","Voting","Writing"]},
+        {q:"Results must be ___ by others.", a:"Reproducible", opts:["Reproducible","Secret","Ignored","Expensive"]},
+        {q:"The shift to the Sun-centered model was by...", a:"Copernicus", opts:["Copernicus","Aristotle","Plato","Luce"]},
+        {q:"Who used the telescope to prove Empiricism?", a:"Galileo", opts:["Galileo","Bacon","Socrates","Homer"]},
+        {q:"The Revolution moved away from ___ authority.", a:"Ancient/Religious", opts:["Ancient/Religious","Personal","Natural","Math"]},
+        {q:"Data is analyzed through ___.", a:"Mathematics", opts:["Mathematics","Poetry","Luck","Guesses"]},
+        {q:"The 'Laws of Nature' are...", a:"Universal", opts:["Universal","Local","Changing","Fake"]},
+        {q:"The transition was from 'Why' to ___.", a:"How", opts:["How","When","Who","Where"]},
+        {q:"Science requires a ___ mindset.", a:"Skeptical", opts:["Skeptical","Believing","Angry","Lazy"]},
+        {q:"Peer review ensures ___.", a:"Accuracy", opts:["Accuracy","Fame","Wealth","Speed"]},
+        {q:"The Revolution began in the ___ century.", a:"16th/17th", opts:["16th/17th","10th","12th","20th"]},
+        {q:"Objective truth is based on ___.", a:"Evidence", opts:["Evidence","Opinions","Tradition","Dreams"]},
+        {q:"The Scientific Revolution changed the ___.", a:"Worldview", opts:["Worldview","Weather","Language","Money"]}
+      ]
+    };
+
+    let curTopic = 1, queue = [], correct = 0, currentQuizNum = 0;
+
+    window.onload = () => {
+      const savedProgress = parseInt(localStorage.getItem("lesson8_progress")) || 1;
+      curTopic = savedProgress;
+      for(let i=1; i<=5; i++) {
+        if(localStorage.getItem(`lesson8_light${i}`) === "on") {
+          document.getElementById(`light-${i}`).style.backgroundColor = "#ffeb3b";
+          document.getElementById(`light-${i}`).style.boxShadow = "0 0 15px #ffeb3b";
+          document.getElementById(`micro-lesson-${i}`).classList.add("completed");
+          if(curTopic <= i) curTopic = i + 1;
+        }
+      }
+    };
+
+    function startTopicQuiz(n) {
+      if(localStorage.getItem(`lesson8_light${n}`) !== "on" && n !== curTopic) {
+          alert("Topic Locked!"); return;
+      }
+      currentQuizNum = n;
+      queue = [...banks[n]]; correct = 0;
+      document.getElementById("quiz-overlay").style.display = "flex";
+      showQ();
+    }
+
+    function showQ() {
+      if(queue.length === 0) return finish();
+      const d = queue[0];
+      document.getElementById("question-text").innerText = d.q;
+      document.getElementById("quiz-progress").innerText = `${correct}/15 Correct`;
+      const box = document.getElementById("answer-buttons"); box.innerHTML = "";
+      
+      const shuffledOpts = [...d.opts].sort(() => Math.random() - 0.5);
+
+      shuffledOpts.forEach(o => {
+        const b = document.createElement("button"); b.className="answer-btn"; b.innerText=o;
+        b.onclick = () => {
+          if(o === d.a) { queue.shift(); correct++; } 
+          else { alert("❌ Correct path blocked. Rerouting..."); queue.push(queue.shift()); }
+          showQ();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function finish() {
+      localStorage.setItem(`lesson8_light${currentQuizNum}`, "on");
+      if(currentQuizNum === curTopic) {
+          curTopic++;
+          localStorage.setItem("lesson8_progress", curTopic);
+      }
+      if(currentQuizNum === 5) {
+          localStorage.setItem("unlockedLesson", 9); 
+          alert("🎉 SCIENTIFIC REVOLUTION MASTERED!");
+      } else {
+          alert("✨ Inquiry Successful!");
+      }
+      document.getElementById("quiz-overlay").style.display = "none";
+      location.reload();
+    }
+  </script>
+
+  <audio id="general-audio" loop>
+    <source src="lesson-general.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const lessonAudio = document.getElementById('general-audio');
+    window.addEventListener('click', () => {
+      if (lessonAudio.paused) {
+        lessonAudio.volume = 0.3;
+        lessonAudio.play();
+      }
+    }, { once: true });
+  </script>
+</body>
+</html>

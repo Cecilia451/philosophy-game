@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 10 - Nietzsche & Nihilism</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Nietzschean Shadow & Crimson Theme */
+  body { background-color: #0a0a0a; color: #eee; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  
+  #return-to-game { 
+    position: fixed; top: 40px; left: 20px; z-index: 1000; 
+    padding: 12px 20px; border-radius: 12px; background: #212121; 
+    border: 1px solid #b71c1c; font-weight: bold; cursor: pointer; color: #b71c1c; box-shadow: 0 4px #000; 
+  }
+  #return-to-game:active { transform: translateY(2px); box-shadow: 0 2px #000; }
+
+  .game-title { color: #b71c1c; text-transform: uppercase; letter-spacing: 4px; }
+
+  #quiz-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.98); display: none; justify-content: center; 
+    align-items: center; z-index: 2000; 
+  }
+  #quiz-box { 
+    background: #1a1a1a; color: white; padding: 30px; border-radius: 24px; 
+    border: 2px solid #b71c1c; width: 90%; max-width: 450px; text-align: center; position: relative; 
+  }
+  #quit-quiz { position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 28px; cursor: pointer; color: #b71c1c; }
+
+  #micro-lessons { display: flex; flex-direction: column; align-items: center; gap: 15px; margin-top: 20px; }
+  .micro-lesson { 
+    background: #1a1a1a; border: 2px solid #333; padding: 20px; width: 80%; max-width: 500px;
+    border-radius: 15px; cursor: pointer; transition: 0.3s;
+  }
+  .micro-lesson:hover { border-color: #b71c1c; background: #212121; }
+
+  .answer-btn { 
+    display: block; width: 100%; margin: 12px 0; padding: 18px; 
+    border: 2px solid #333; border-radius: 16px; font-weight: bold; background: #262626; color: #eee;
+    cursor: pointer; transition: 0.2s; font-size: 1rem; 
+  }
+  .answer-btn:hover { background: #b71c1c; color: white; border-color: #ff5252; }
+
+  .micro-lesson.completed { border-color: #ff5252; background-color: #2b0000; position: relative; }
+  .micro-lesson.completed::after { content: "🦇"; position: absolute; top: 10px; right: 10px; }
+</style>
+</head>
+<body>
+  <button id="return-to-game" onclick="window.location.href='game.html'">Back to Map</button>
+
+  <h1 class="game-title" style="margin-top: 120px; text-align: center;">Lesson 10: Nietzsche & The Abyss</h1>
+
+  <div id="micro-lessons">
+    <div class="micro-lesson" id="micro-lesson-1" onclick="startTopicQuiz(1)"><h3>1. The Death of God</h3><p>The Collapse of Foundations</p></div>
+    <div class="micro-lesson" id="micro-lesson-2" onclick="startTopicQuiz(2)"><h3>2. Nihilism</h3><p>Staring into the Abyss</p></div>
+    <div class="micro-lesson" id="micro-lesson-3" onclick="startTopicQuiz(3)"><h3>3. Master-Slave Morality</h3><p>Power vs. Ressentiment</p></div>
+    <div class="micro-lesson" id="micro-lesson-4" onclick="startTopicQuiz(4)"><h3>4. The Übermensch</h3><p>Self-Overcoming</p></div>
+    <div class="micro-lesson" id="micro-lesson-5" onclick="startTopicQuiz(5)"><h3>5. Eternal Recurrence</h3><p>The Greatest Weight</p></div>
+  </div>
+
+  <div id="quiz-overlay">
+    <div id="quiz-box">
+      <button id="quit-quiz" onclick="quitQuiz()">&times;</button>
+      <h2 id="question-text">Question goes here?</h2>
+      <div id="quiz-progress" style="margin-bottom:10px; color:#b71c1c;">0/15 Correct</div>
+      <div id="answer-buttons"></div>
+    </div>
+  </div>
+
+  <script>
+    const banks = {
+      1: [
+        {q:"What did Nietzsche mean by 'God is dead'?", a:"The cultural foundation of morality collapsed", opts:["The cultural foundation of morality collapsed","A literal deity died","He hated religion","He was a scientist"]},
+        {q:"Who announced the death of God in 'The Gay Science'?", a:"The Madman", opts:["The Madman","The Priest","The King","The Scientist"]},
+        {q:"The danger of the 'Death of God' is the onset of...", a:"Total Nihilism", opts:["Total Nihilism","World Peace","Scientific Utopia","New Religions"]},
+        {q:"Nietzsche felt we must now become ___ ourselves.", a:"Gods", opts:["Gods","Slaves","Animals","Machines"]},
+        {q:"Without God, truth becomes a matter of ___.", a:"Perspective", opts:["Perspective","Absolute Law","Facts","Mathematics"]},
+        {q:"Which book contains the 'Madman' parable?", a:"The Gay Science", opts:["The Gay Science","The Bible","The Republic","Leviathan"]},
+        {q:"Nietzsche believed the Enlightenment 'murdered' God but kept His ___.", a:"Shadows", opts:["Shadows","Laws","Love","Money"]},
+        {q:"Religion provided a 'Why' for ___.", a:"Suffering", opts:["Suffering","Wealth","War","Science"]},
+        {q:"He believed Christianity was 'Platonism for the ___'.", a:"People", opts:["People","Rich","Kings","Philosophers"]},
+        {q:"He warns that we are 'straying through an infinite ___'.", a:"Nothing", opts:["Nothing","Forest","City","Sea"]},
+        {q:"The Death of God is an ___ event.", a:"Existential", opts:["Existential","Economic","Ancient","Accidental"]},
+        {q:"Nietzsche was a ___ (someone who fights nihilism).", a:"Nihilist-fighter", opts:["Nihilist-fighter","Devout Christian","Communist","Stoic"]},
+        {q:"The 'shadow of God' refers to...", a:"Lingering religious values", opts:["Lingering religious values","Ghosts","The devil","The moon"]},
+        {q:"He believed morality was now a ___.", a:"Human invention", opts:["Human invention","Divine law","Biological fact","Mathematical truth"]},
+        {q:"Nietzsche saw the 20th century as a time of coming ___.", a:"Wars and Catastrophe", opts:["Wars and Catastrophe","Utopia","Silent prayer","Technological bliss"]}
+      ],
+      2: [
+        {q:"'Nihilism' comes from 'nihil', meaning...", a:"Nothing", opts:["Nothing","Pain","Darkness","Power"]},
+        {q:"Active Nihilism is...", a:"Destroying old values to create new ones", opts:["Destroying old values to create new ones","Crying in a room","Following all rules","Ignoring life"]},
+        {q:"Passive Nihilism is...", a:"A weary retreat into nothingness", opts:["A weary retreat into nothingness","Building a city","Voting","Fighting wars"]},
+        {q:"'When you look into the abyss, the abyss ___.'", a:"Looks back into you", opts:["Looks back into you","Disappears","Laughs","Is empty"]},
+        {q:"Nihilism is the belief that life has no ___.", a:"Intrinsic meaning", opts:["Intrinsic meaning","Money","Pain","Oxygen"]},
+        {q:"The 'Last Man' is a person who seeks only ___.", a:"Comfort", opts:["Comfort","Truth","Power","War"]},
+        {q:"Nietzsche called Nihilism the '___ of all guests'.", a:"Uncanniest", opts:["Uncanniest","Sweetest","Loudest","Darkest"]},
+        {q:"The abyss represents the ___ of the universe.", a:"Indifference", opts:["Indifference","Evil","Fire","Structure"]},
+        {q:"Does Nietzsche want us to stay in Nihilism?", a:"No, we must overcome it", opts:["No, we must overcome it","Yes, it is the end","Maybe","Only if we are weak"]},
+        {q:"Nihilism arises when the 'highest values' ___ themselves.", a:"Devaluate", opts:["Devaluate","Prove","Hide","Standardize"]},
+        {q:"What replaces meaning in a nihilistic world?", a:"The Will to Power", opts:["The Will to Power","Happiness","Reason","The State"]},
+        {q:"He saw Nihilism as a ___ for the human spirit.", a:"Disease/Crisis", opts:["Disease/Crisis","Gift","Solution","Joke"]},
+        {q:"The Last Man represents the ___ of Nihilism.", a:"Dullness/End", opts:["Dullness/End","Peak","Beginning","Light"]},
+        {q:"Nihilism is the loss of the ___ of things.", a:"Value", opts:["Value","Weight","Color","Size"]},
+        {q:"Radical Nihilism is the conviction of an absolute ___ of existence.", a:"Untenability", opts:["Untenability","Beauty","Order","Logic"]}
+      ],
+      3: [
+        {q:"Master Morality values...", a:"Strength, Pride, Noble", opts:["Strength, Pride, Noble","Pity, Humble, Kind","Wealth, Gold, Greed","Logic, Math, Reason"]},
+        {q:"Slave Morality values...", a:"Pity, Humility, Kindness", opts:["Pity, Humility, Kindness","Strength, War, Pride","Lies, Theft, Evil","Beauty, Art, Song"]},
+        {q:"Slave Morality was born from ___.", a:"Ressentiment (Resentment)", opts:["Ressentiment (Resentment)","Love","Logic","Wealth"]},
+        {q:"Master Morality defines the 'Good' as ___.", a:"What is powerful/noble", opts:["What is powerful/noble","What is nice","What is safe","What is holy"]},
+        {q:"Slave Morality defines 'Good' as the opposite of ___.", a:"The Master (Evil)", opts:["The Master (Evil)","The Devil","The State","The Law"]},
+        {q:"Ressentiment is the weak's desire for ___.", a:"Revenge", opts:["Revenge","Food","Prayer","Money"]},
+        {q:"Master Morality is ___ (comes from within).", a:"Self-affirming", opts:["Self-affirming","Reactive","Illegal","Boring"]},
+        {q:"Slave Morality is ___ (reacts to the Master).", a:"Reactive", opts:["Reactive","Creative","Original","Natural"]},
+        {q:"He argued that Slave Morality 'poisoned' ___.", a:"Western Culture", opts:["Western Culture","The Church","The Kings","The Poor"]},
+        {q:"The 'Will to Power' is the basic drive of ___.", a:"All living things", opts:["All living things","Only humans","Only kings","Only animals"]},
+        {q:"Slave Morality claims ___ is a virtue.", a:"Weakness", opts:["Weakness","Power","Pride","Intelligence"]},
+        {q:"Master Morality sees the weak with ___.", a:"Contempt or Indifference", opts:["Contempt or Indifference","Pure Hatred","Love","Fear"]},
+        {q:"Nietzsche wanted a 'Transvaluation of ___'.", a:"All Values", opts:["All Values","Currency","Land","Laws"]},
+        {q:"He criticized Christianity for promoting ___.", a:"Slave Morality", opts:["Slave Morality","Master Morality","Nihilism","Atheism"]},
+        {q:"Is Master Morality 'Evil' in the Christian sense?", a:"No, it is 'Beyond Good and Evil'", opts:["No, it is 'Beyond Good and Evil'","Yes","Always","Only if violent"]}
+      ],
+      4: [
+        {q:"The 'Übermensch' translates to...", a:"Overman/Superman", opts:["Overman/Superman","Great King","Holy Man","God-Man"]},
+        {q:"The Übermensch is the person who...", a:"Creates their own values", opts:["Creates their own values","Flies in the sky","Follows the law","Is very rich"]},
+        {q:"Who is the prophet of the Übermensch?", a:"Zarathustra", opts:["Zarathustra","Moses","Plato","Socrates"]},
+        {q:"Man is a 'rope stretched between beast and ___'.", a:"The Übermensch", opts:["The Übermensch","God","The Abyss","The State"]},
+        {q:"The three metamorphoses are: Camel, Lion, and ___.", a:"Child", opts:["Child","Eagle","Snake","Dragon"]},
+        {q:"The 'Camel' phase represents...", a:"Carrying the weight of tradition", opts:["Carrying the weight of tradition","Fighting kings","Playing games","Eating"]},
+        {q:"The 'Lion' phase represents...", a:"Destroying old values (The 'No')", opts:["Destroying old values (The 'No')","Obedience","Sleeping","Peace"]},
+        {q:"The 'Child' phase represents...", a:"A new beginning (The 'Yes')", opts:["A new beginning (The 'Yes')","Immaturity","Crying","Fear"]},
+        {q:"The Übermensch says 'Yes' to ___.", a:"Life/Earth", opts:["Life/Earth","Heaven","Death","Politics"]},
+        {q:"The Übermensch is the ___ to Nihilism.", a:"Antidote/Solution", opts:["Antidote/Solution","Cause","Result","Enemy"]},
+        {q:"Self-overcoming is a key trait of the ___.", a:"Übermensch", opts:["Übermensch","Last Man","Slave","Camel"]},
+        {q:"Is the Übermensch a biological race?", a:"No, a spiritual/mental goal", opts:["No, a spiritual/mental goal","Yes","Only for Germans","Maybe"]},
+        {q:"The Übermensch loves 'Amor Fati', which is ___.", a:"Love of Fate", opts:["Love of Fate","Hatred of Life","Love of Money","Fear of Death"]},
+        {q:"The Übermensch is 'the meaning of the ___'.", a:"Earth", opts:["Earth","Soul","Stars","Abyss"]},
+        {q:"Does the Übermensch follow a crowd?", a:"No", opts:["No","Yes","Only the leaders","Sometimes"]}
+      ],
+      5: [
+        {q:"Eternal Recurrence is the idea that...", a:"Everything repeats forever", opts:["Everything repeats forever","Life ends once","We go to heaven","Time is a line"]},
+        {q:"Nietzsche used this idea as a ___.", a:"Psychological test", opts:["Psychological test","Scientific fact","Joke","Law"]},
+        {q:"The test asks: if a demon said you must relive life forever, would you ___?", a:"Say Yes and love it", opts:["Say Yes and love it","Terrifiedly say no","Ask for money","Die of boredom"]},
+        {q:"'Amor Fati' means love of ___.", a:"Fate", opts:["Fate","Food","Friends","Power"]},
+        {q:"If you say 'Yes' to one moment, you say 'Yes' to ___.", a:"All of existence", opts:["All of existence","Nothing","That moment only","The future"]},
+        {q:"The Eternal Recurrence is a '___ weight'.", a:"Heaviest", opts:["Heaviest","Lightest","Useless","Invisible"]},
+        {q:"It forces you to take ___ for your life.", a:"Responsibility", opts:["Responsibility","Taxes","Notes","A nap"]},
+        {q:"It rejects the 'Afterlife' for the ___.", a:"Present/Earthly", opts:["Present/Earthly","Future","Void","Past"]},
+        {q:"It is the most extreme form of ___.", a:"Nihilism overcome", opts:["Nihilism overcome","Self-hatred","Science","Religion"]},
+        {q:"Would you want 'this life once more and innumerable times'?", a:"The Great Affirmation", opts:["The Great Affirmation","The Great Denial","The Boring Loop","The End"]},
+        {q:"It turns every 'It was' into a '___'.", a:"So I willed it", opts:["So I willed it","I am sorry","It is gone","Maybe"]},
+        {q:"It is the 'religion' of the ___.", a:"Godless", opts:["Godless","Pious","Dead","Kings"]},
+        {q:"Nietzsche had this 'vision' in...", a:"Sils Maria", opts:["Sils Maria","Berlin","Paris","London"]},
+        {q:"This test asks if you truly love ___.", a:"Your life", opts:["Your life","God","Others","Money"]},
+        {q:"Eternal Recurrence makes every action ___.", a:"Infinite", opts:["Infinite","Meaningless","Small","Temporary"]}
+      ]
+    };
+
+    let curTopic = 1, queue = [], correct = 0, currentQuizNum = 0;
+
+    window.onload = () => {
+      const savedProgress = parseInt(localStorage.getItem("lesson10_progress")) || 1;
+      curTopic = savedProgress;
+      for(let i=1; i<=5; i++) {
+        if(localStorage.getItem(`lesson10_light${i}`) === "on") {
+          document.getElementById(`micro-lesson-${i}`).classList.add("completed");
+          if(curTopic <= i) curTopic = i + 1;
+        }
+      }
+    };
+
+    function startTopicQuiz(n) {
+      if(localStorage.getItem(`lesson10_light${n}`) !== "on" && n !== curTopic) {
+          alert("Topic Locked!"); return;
+      }
+      currentQuizNum = n;
+      queue = [...banks[n]]; correct = 0;
+      document.getElementById("quiz-overlay").style.display = "flex";
+      showQ();
+    }
+
+    function showQ() {
+      if(queue.length === 0) return finish();
+      const d = queue[0];
+      document.getElementById("question-text").innerText = d.q;
+      document.getElementById("quiz-progress").innerText = `${correct}/15 Correct`;
+      const box = document.getElementById("answer-buttons"); box.innerHTML = "";
+      
+      const shuffledOpts = [...d.opts].sort(() => Math.random() - 0.5);
+
+      shuffledOpts.forEach(o => {
+        const b = document.createElement("button"); b.className="answer-btn"; b.innerText=o;
+        b.onclick = () => {
+          if(o === d.a) { queue.shift(); correct++; } 
+          else { alert("❌ Wrong! Pushed to end."); queue.push(queue.shift()); }
+          showQ();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function finish() {
+      localStorage.setItem(`lesson10_light${currentQuizNum}`, "on");
+      if(currentQuizNum === curTopic) {
+          curTopic++;
+          localStorage.setItem("lesson10_progress", curTopic);
+      }
+      if(currentQuizNum === 5) {
+          localStorage.setItem("unlockedLesson", 11); 
+          alert("🎉 YOU SURVIVED THE ABYSS! Lesson 11 is now unlocked.");
+      } else {
+          alert("✨ Topic Mastered!");
+      }
+      document.getElementById("quiz-overlay").style.display = "none";
+      location.reload();
+    }
+
+    function quitQuiz() { if(confirm("Quit?")) document.getElementById("quiz-overlay").style.display="none"; }
+  </script>
+
+  <audio id="general-audio" loop>
+  <source src="lesson-general.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const lessonAudio = document.getElementById('general-audio');
+
+  // Music triggers on the first interaction
+  window.addEventListener('click', () => {
+    if (lessonAudio.paused) {
+      lessonAudio.volume = 0.3; // Kept low (30%) so it doesn't distract from reading
+      lessonAudio.play();
+      console.log("General lesson music started.");
+    }
+  }, { once: true });
+</script>
+</body>
+</html>

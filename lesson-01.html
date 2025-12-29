@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 01 - The 5 Branches</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Navigation Button */
+  #return-to-game { 
+    position: fixed; top: 40px; left: 20px; z-index: 1000; 
+    padding: 12px 20px; border-radius: 12px; background: #ffb74d; 
+    border: none; font-weight: bold; cursor: pointer; box-shadow: 0 4px #e6a642; 
+  }
+  #return-to-game:active { transform: translateY(2px); box-shadow: 0 2px #e6a642; }
+
+  /* Quiz Overlay (Duolingo Style) */
+  #quiz-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.9); display: none; justify-content: center; 
+    align-items: center; z-index: 2000; 
+  }
+  #quiz-box { 
+    background: white; padding: 30px; border-radius: 24px; 
+    width: 90%; max-width: 450px; text-align: center; position: relative; 
+  }
+  #quit-quiz { 
+    position: absolute; top: 15px; right: 20px; background: none; 
+    border: none; font-size: 28px; cursor: pointer; color: #bbb; 
+  }
+
+  /* Answer Buttons */
+  .answer-btn { 
+    display: block; width: 100%; margin: 12px 0; padding: 18px; 
+    border: 2px solid #e5e5e5; border-radius: 16px; font-weight: bold; 
+    cursor: pointer; transition: 0.2s; font-size: 1rem; 
+  }
+  .answer-btn:hover { background: #f7f7f7; border-color: #ffb74d; }
+
+  /* Progress Lights */
+  #lights { display: flex; justify-content: center; gap: 15px; margin: 30px 0; }
+  .light { width: 25px; height: 25px; border-radius: 50%; background: #333; border: 3px solid #111; transition: 0.5s; }
+
+  /* Topic Box States */
+  .micro-lesson.completed { border-color: #4caf50; background-color: #e8f5e9; position: relative; }
+  .micro-lesson.completed::after { content: "✅"; position: absolute; top: 10px; right: 10px; }
+</style>
+</head>
+<body>
+  <button id="return-to-game" onclick="window.location.href='game.html'">Back to Map</button>
+
+  <h1 class="game-title" style="margin-top: 120px; text-align: center;">Lesson 01: The 5 Branches</h1>
+
+  <div id="micro-lessons">
+    <div class="micro-lesson" id="micro-lesson-1" onclick="startTopicQuiz(1)"><h3>1. Metaphysics</h3><p>Nature of Reality</p></div>
+    <div class="micro-lesson" id="micro-lesson-2" onclick="startTopicQuiz(2)"><h3>2. Epistemology</h3><p>Nature of Knowledge</p></div>
+    <div class="micro-lesson" id="micro-lesson-3" onclick="startTopicQuiz(3)"><h3>3. Ethics</h3><p>Right and Wrong</p></div>
+    <div class="micro-lesson" id="micro-lesson-4" onclick="startTopicQuiz(4)"><h3>4. Politics</h3><p>Society and Power</p></div>
+    <div class="micro-lesson" id="micro-lesson-5" onclick="startTopicQuiz(5)"><h3>5. Aesthetics</h3><p>Art and Beauty</p></div>
+  </div>
+
+  <div id="quiz-overlay">
+    <div id="quiz-box">
+      <button id="quit-quiz" onclick="quitQuiz()">✕</button>
+      <h2 id="question-text">Question Loading...</h2>
+      <div id="answer-buttons"></div>
+      <p id="quiz-progress" style="color: #666; font-weight: bold;">0/15 Correct</p>
+    </div>
+  </div>
+
+  <div id="lights">
+    <div class="light" id="light-1"></div><div class="light" id="light-2"></div>
+    <div class="light" id="light-3"></div><div class="light" id="light-4"></div>
+    <div class="light" id="light-5"></div>
+  </div>
+  
+  <img id="luce" src="assets/luce/luce-neutral.png" alt="Luce" style="display:block; margin: 0 auto 40px; width: 140px;">
+  <script>
+    const banks = {
+      1: [
+        {q:"Metaphysics studies...", a:"Reality", opts:["Reality","Art","Math","Birds"]},
+        {q:"Is the soul real?", a:"Metaphysical Q", opts:["Metaphysical Q","Ethics Q","Math Q","No"]},
+        {q:"Meta means...", a:"Beyond", opts:["Beyond","Before","Small","Inside"]},
+        {q:"Study of Being is...", a:"Ontology", opts:["Ontology","Biology","Physics","Art"]},
+        {q:"Is time real?", a:"Metaphysical Q", opts:["Metaphysical Q","Politics Q","Logic Q","Yes"]},
+        {q:"Aristotle is famous for...", a:"Metaphysics", opts:["Metaphysics","Biology","Math","Music"]},
+        {q:"Dualism is...", a:"Mind & Body", opts:["Mind & Body","Two Gods","Two Worlds","Math"]},
+        {q:"Cosmology studies...", a:"The Universe", opts:["The Universe","Makeup","Stars","Flowers"]},
+        {q:"Materialism says...", a:"Only matter is real", opts:["Only matter is real","Money","Ghosts","Art"]},
+        {q:"Free Will is...", a:"Metaphysical topic", opts:["Metaphysical topic","Political","Math","Art"]},
+        {q:"Idealism says...", a:"Reality is mental", opts:["Reality is mental","Perfect","Nature","Math"]},
+        {q:"What is Essence?", a:"What a thing is", opts:["What a thing is","A smell","A ghost","A color"]},
+        {q:"Is space real?", a:"Metaphysical Q", opts:["Metaphysical Q","No","Yes","Aesthetics"]},
+        {q:"Determinism means...", a:"Fixed future", opts:["Fixed future","Free choice","God","Math"]},
+        {q:"Teleology is...", a:"Purpose", opts:["Purpose","Phones","TV","Distance"]}
+      ],
+      2: [
+        {q:"Epistemology is...", a:"Knowledge", opts:["Knowledge","Plants","Space","History"]},
+        {q:"Knowledge is True...", a:"Belief", opts:["Belief","Fact","Story","Dream"]},
+        {q:"Scepticism is...", a:"Doubting", opts:["Doubting","Believing","Cooking","Running"]},
+        {q:"Empiricism uses...", a:"Senses", opts:["Senses","Reason","Books","Luck"]},
+        {q:"Rationalism uses...", a:"Reason", opts:["Reason","Senses","Dreams","Feeling"]},
+        {q:"A Priori is...", a:"Before experience", opts:["Before experience","After experience","False","Math"]},
+        {q:"A Posteriori is...", a:"After experience", opts:["After experience","Before experience","Lies","Art"]},
+        {q:"Who said 'I think'?", a:"Descartes", opts:["Descartes","Plato","Kant","Luce"]},
+        {q:"Tabula Rasa is...", a:"Blank Slate", opts:["Blank Slate","Round Table","Old Map","Mind"]},
+        {q:"John Locke was an...", a:"Empiricist", opts:["Empiricist","Rationalist","Nihilist","Artist"]},
+        {q:"Certainty is...", a:"Absolute truth", opts:["Absolute truth","A guess","A feeling","Error"]},
+        {q:"Cognitive Bias is...", a:"Flawed thinking", opts:["Flawed thinking","Smart","Brain chip","Fact"]},
+        {q:"A Paradox is...", a:"Self-contradiction", opts:["Self-contradiction","True fact","Book","Two docs"]},
+        {q:"Inductive uses...", a:"Patterns", opts:["Patterns","Rules","Guesses","Lies"]},
+        {q:"Can we know truth?", a:"Epistemology Q", opts:["Epistemology Q","No","Yes","Politics"]}
+      ],
+      3: [
+        {q:"Ethics studies...", a:"Morality", opts:["Morality","Money","Art","Space"]},
+        {q:"Utilitarianism is...", a:"Greatest Good", opts:["Greatest Good","Just Me","The King","Animals"]},
+        {q:"Kant's rule is...", a:"Categorical Imperative", opts:["Categorical Imperative","Golden Rule","Laws","Math"]},
+        {q:"Dilemma is...", a:"Choice of 2 bads", opts:["Choice of 2 bads","Easy","True/False","Food"]},
+        {q:"Virtue Ethics is...", a:"Character", opts:["Character","Laws","Results","Luck"]},
+        {q:"Hedonism is...", a:"Pleasure", opts:["Pleasure","Pain","God","Silence"]},
+        {q:"Altruism is...", a:"Helping others", opts:["Helping others","Selfish","Stars","Houses"]},
+        {q:"Nihilism says...", a:"No meaning", opts:["No meaning","Absolute","Cultural","Legal"]},
+        {q:"Golden Rule is...", a:"Treat others well", opts:["Treat others well","Ignore","Pay","War"]},
+        {q:"Relativism is...", a:"Cultural based", opts:["Cultural based","Absolute","Lies","Family"]},
+        {q:"Eudaimonia is...", a:"Flourishing", opts:["Flourishing","Sadness","Wealth","Power"]},
+        {q:"Consequentialism is...", a:"Results", opts:["Results","Intents","Cost","Speed"]},
+        {q:"Deontology is...", a:"Duty", opts:["Duty","Results","Feelings","Money"]},
+        {q:"Is theft wrong?", a:"Ethics Q", opts:["Ethics Q","Math Q","Art Q","No"]},
+        {q:"Moral agency is...", a:"Ability to choose", opts:["Ability to choose","A spy","A law","A job"]}
+      ],
+      4: [
+        {q:"Political Phil is...", a:"Justice/Gov", opts:["Justice/Gov","Elections","Maps","Voting"]},
+        {q:"Social Contract is...", a:"Agreement", opts:["Agreement","Wedding","Work","Peace"]},
+        {q:"Plato wrote...", a:"The Republic", opts:["The Republic","Prince","Laws","City"]},
+        {q:"Anarchy is...", a:"No Gov", opts:["No Gov","Total Gov","Kings","Rich"]},
+        {q:"Democracy is...", a:"Rule by People", opts:["Rule by People","One King","Army","Rich"]},
+        {q:"Totalitarianism is...", a:"Total control", opts:["Total control","No control","Power share","Speech"]},
+        {q:"The Prince was by...", a:"Machiavelli", opts:["Machiavelli","Locke","Marx","Plato"]},
+        {q:"Liberty is...", a:"Freedom", opts:["Freedom","Taxes","War","Laws"]},
+        {q:"Justice is...", a:"Fair resources", opts:["Fair resources","Punishment","Court","War"]},
+        {q:"Communism has no...", a:"Classes", opts:["Classes","People","Nature","Books"]},
+        {q:"Leviathan was by...", a:"Hobbes", opts:["Hobbes","Locke","Marx","Plato"]},
+        {q:"Sovereignty is...", a:"Supreme power", opts:["Supreme power","Weakness","Voting","Trade"]},
+        {q:"Capitalism uses...", a:"Private property", opts:["Private property","State","None","Gifts"]},
+        {q:"Locke loved...", a:"Property", opts:["Property","War","Kings","Gold"]},
+        {q:"Utopia is...", a:"Perfect society", opts:["Perfect society","Hell","Prison","Desert"]}
+      ],
+      5: [
+        {q:"Aesthetics is...", a:"Art/Beauty", opts:["Art/Beauty","Space","History","Gym"]},
+        {q:"Mimesis is...", a:"Imitation", opts:["Imitation","Mimes","Coloring","Singing"]},
+        {q:"Catharsis is...", a:"Emotional release", opts:["Emotional release","Painting","Statue","Theft"]},
+        {q:"Sublime is...", a:"Greatness", opts:["Greatness","Mistake","Fruit","Color"]},
+        {q:"Formalism is...", a:"Shape/Color", opts:["Shape/Color","Story","Price","Artist"]},
+        {q:"Kitsch is...", a:"Tacky", opts:["Tacky","Expensive","Ancient","Holy"]},
+        {q:"Avant-Garde is...", a:"Experimental", opts:["Experimental","Old","Bad","Normal"]},
+        {q:"Golden Ratio is...", a:"Design", opts:["Design","Cooking","War","Driving"]},
+        {q:"Is beauty objective?", a:"Aesthetics Q", opts:["Aesthetics Q","Fact","Opinion","No"]},
+        {q:"Kant wrote...", a:"Critique of Judgment", opts:["Critique of Judgment","Laws","History","Math"]},
+        {q:"Iconoclasm is...", a:"Destroying images", opts:["Destroying images","Painting","Buying","Selling"]},
+        {q:"Art for Art's sake?", a:"Aesthetics topic", opts:["Aesthetics topic","Politics","Math","Science"]},
+        {q:"Is nature beautiful?", a:"Aesthetics Q", opts:["Aesthetics Q","No","Only art","Yes"]},
+        {q:"Taste is...", a:"Personal preference", opts:["Personal preference","Eating","Salt","Speed"]},
+        {q:"Can art be ugly?", a:"Aesthetics Q", opts:["Aesthetics Q","No","Yes","Never"]}
+      ]
+    };
+
+    let curTopic = 1, queue = [], correct = 0, currentQuizNum = 0;
+    
+    window.onload = () => {
+      const savedProgress = parseInt(localStorage.getItem("lesson1_progress")) || 1;
+      curTopic = savedProgress;
+      for(let i=1; i<savedProgress; i++) {
+          lightUp(i);
+      }
+    };
+
+    function startTopicQuiz(n) {
+      if(localStorage.getItem(`lesson1_light${n}`) !== "on" && n !== curTopic) {
+          alert("This topic is locked!"); return;
+      }
+      currentQuizNum = n;
+      queue = [...banks[n]]; correct = 0;
+      document.getElementById("quiz-overlay").style.display = "flex";
+      showQ();
+    }
+
+    function showQ() {
+      if(queue.length === 0) return finish();
+      const d = queue[0];
+      document.getElementById("question-text").innerText = d.q;
+      document.getElementById("quiz-progress").innerText = `${correct}/15 Correct`;
+      const box = document.getElementById("answer-buttons"); box.innerHTML = "";
+      d.opts.forEach(o => {
+        const b = document.createElement("button"); b.className="answer-btn"; b.innerText=o;
+        b.onclick = () => {
+          if(o === d.a) { queue.shift(); correct++; } 
+          else { alert("❌ Wrong! Pushed to end."); queue.push(queue.shift()); }
+          showQ();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function lightUp(n) {
+        document.getElementById(`light-${n}`).style.backgroundColor = "#ffeb3b";
+        document.getElementById(`light-${n}`).style.boxShadow = "0 0 15px #ffeb3b";
+        document.getElementById(`micro-lesson-${n}`).classList.add("completed");
+    }
+
+    function finish() {
+      // 1. Save this specific topic as 'on'
+      localStorage.setItem(`lesson1_light${currentQuizNum}`, "on");
+
+      // 2. CHECK: If the 5th topic (Aesthetics) is finished, unlock Lesson 2
+      if (currentQuizNum === 5) {
+          localStorage.setItem("unlockedLesson", 2); 
+          alert("🎉 LESSON 1 COMPLETE! Lesson 2 is now unlocked on the map.");
+      } else {
+          alert("✨ Topic Mastered!");
+          // Increment internal progress if replaying isn't the case
+          const nextOne = currentQuizNum + 1;
+          localStorage.setItem("lesson1_progress", nextOne);
+      }
+
+      document.getElementById("quiz-overlay").style.display = "none";
+      location.reload(); // Refresh to update lights
+    }
+
+    function quitQuiz() { if(confirm("Quit?")) document.getElementById("quiz-overlay").style.display="none"; }
+  </script>
+
+  <audio id="general-audio" loop>
+  <source src="lesson-general.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const lessonAudio = document.getElementById('general-audio');
+
+  // Music triggers on the first interaction
+  window.addEventListener('click', () => {
+    if (lessonAudio.paused) {
+      lessonAudio.volume = 0.3; // Kept low (30%) so it doesn't distract from reading
+      lessonAudio.play();
+      console.log("General lesson music started.");
+    }
+  }, { once: true });
+</script>
+</body>
+</html>

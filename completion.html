@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Journey Ends</title>
+<style>
+  body {
+    background: #000;
+    color: #e0e0e0;
+    font-family: 'Georgia', serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  #init-prompt {
+    color: #00d2ff;
+    font-size: 1.2rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: pulse 2s infinite;
+    z-index: 100;
+  }
+
+  @keyframes pulse {
+    0% { opacity: 0.3; }
+    50% { opacity: 1; }
+    100% { opacity: 0.3; }
+  }
+
+  #final-content {
+    display: none;
+    max-width: 800px;
+    padding: 40px;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 3s ease-in;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    color: #00d2ff;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+  }
+
+  .quote {
+    font-size: 1.5rem;
+    color: #fff;
+    margin: 40px 0;
+    border-left: 2px solid #00d2ff;
+    padding-left: 20px;
+  }
+
+  .button-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+  }
+
+  /* Shared Button Style */
+  .btn {
+    padding: 15px 30px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    transition: 0.4s;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: bold;
+  }
+
+  /* Restart Button (Blue) */
+  .btn-restart {
+    border: 1px solid #00d2ff;
+    color: #00d2ff;
+  }
+  .btn-restart:hover {
+    background: #00d2ff;
+    color: #000;
+    box-shadow: 0 0 20px rgba(0, 210, 255, 0.5);
+  }
+
+  /* Portfolio Button (Gold) */
+  .btn-portfolio {
+    border: 1px solid #ffca28;
+    color: #ffca28;
+  }
+  .btn-portfolio:hover {
+    background: #ffca28;
+    color: #000;
+    box-shadow: 0 0 20px rgba(255, 202, 40, 0.5);
+  }
+
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 4s ease-in;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+</style>
+</head>
+<body onclick="revealEnding()">
+
+  <div id="init-prompt">Click to enter the void...</div>
+
+  <div id="final-content">
+    <h1>The Abyss Gazes Back</h1>
+    <p>You have finished the lessons, but you have not finished the work.</p>
+    
+    <div class="quote">
+      "The unexamined life is not worth living." <br>
+      <span style="font-size: 0.9rem; color: #00d2ff;">— Socrates</span>
+    </div>
+
+    <p style="font-style: italic;">
+      A philosopher is not one who holds all the answers, but one who refuses to stop asking the questions. 
+      Do not accept the world as it is given to you. Doubt often. Think deeply. 
+      The truth is not a destination—it is the courage to keep walking.
+    </p>
+
+    <div class="button-container">
+      <a href="https://cecilia451.github.io/portfolio/" class="btn btn-portfolio">View My Portfolio</a>
+      
+      <button class="btn btn-restart" onclick="window.location.href='game.html'">Return to the Beginning</button>
+    </div>
+  </div>
+
+  <audio id="end-audio" loop>
+    <source src="completion.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    for (let i = 0; i < 150; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 3 + 'px';
+      star.style.width = size;
+      star.style.height = size;
+      star.style.top = Math.random() * 100 + 'vh';
+      star.style.left = Math.random() * 100 + 'vw';
+      star.style.setProperty('--duration', Math.random() * 3 + 2 + 's');
+      document.body.appendChild(star);
+    }
+
+    function revealEnding() {
+      const audio = document.getElementById('end-audio');
+      const prompt = document.getElementById('init-prompt');
+      const content = document.getElementById('final-content');
+      const stars = document.querySelectorAll('.star');
+
+      audio.volume = 0.5;
+      audio.play();
+
+      prompt.style.display = 'none';
+      document.body.style.background = 'radial-gradient(circle at center, #1b2735 0%, #090a0f 100%)';
+      document.body.style.cursor = 'default';
+
+      content.style.display = 'block';
+      setTimeout(() => {
+        content.style.opacity = '1';
+        stars.forEach(s => {
+          s.style.opacity = '0.5';
+          s.style.animation = 'twinkle var(--duration) infinite';
+        });
+      }, 10);
+
+      document.body.onclick = null;
+    }
+  </script>
+</body>
+</html>

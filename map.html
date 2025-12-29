@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Philosophy Path</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div id="top-bar">
+  <img id="luce" src="assets/luce/luce-neutral.png" class="luce">
+</div>
+
+<h1 class="title">📘 Philosophy Path</h1>
+
+<div id="path">
+  <script>
+    const lessons = [
+      "The 5 Branches","Socrates","Plato","Aristotle","Stoicism","Buddhism",
+      "Orthodox Christianity","Scientific Method","Social Contract",
+      "Nietzsche","Existentialism","Applied Ethics"
+    ];
+
+    lessons.forEach((name, i) => {
+      document.write(`
+        <div class="lesson ${i===0?'active':'locked'}" data-progress="2">
+          <div class="lights"></div>
+          <div class="circle">${name}</div>
+        </div>
+      `);
+    });
+  </script>
+</div>
+
+<script src="map.js"></script>
+</body>
+</html>

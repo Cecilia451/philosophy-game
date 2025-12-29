@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 06 - Buddhism</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Buddhist Saffron/Zen Theme */
+  #return-to-game { 
+    position: fixed; top: 40px; left: 20px; z-index: 1000; 
+    padding: 12px 20px; border-radius: 12px; background: #ff9800; 
+    border: none; font-weight: bold; cursor: pointer; color: white; box-shadow: 0 4px #e65100; 
+  }
+  #return-to-game:active { transform: translateY(2px); box-shadow: 0 2px #e65100; }
+
+  #quiz-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.95); display: none; justify-content: center; 
+    align-items: center; z-index: 2000; 
+  }
+  #quiz-box { 
+    background: white; padding: 30px; border-radius: 24px; 
+    width: 90%; max-width: 450px; text-align: center; position: relative; 
+  }
+  #quit-quiz { position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 28px; cursor: pointer; color: #bbb; }
+
+  .answer-btn { 
+    display: block; width: 100%; margin: 12px 0; padding: 18px; 
+    border: 2px solid #e5e5e5; border-radius: 16px; font-weight: bold; 
+    cursor: pointer; transition: 0.2s; font-size: 1rem; 
+  }
+  .answer-btn:hover { background: #fff3e0; border-color: #ff9800; }
+
+  #lights { display: flex; justify-content: center; gap: 15px; margin: 30px 0; }
+  .light { width: 25px; height: 25px; border-radius: 50%; background: #333; border: 3px solid #111; transition: 0.5s; }
+
+  .micro-lesson.completed { border-color: #4caf50; background-color: #f1f8e9; position: relative; }
+  .micro-lesson.completed::after { content: "✅"; position: absolute; top: 10px; right: 10px; }
+</style>
+</head>
+<body>
+  <button id="return-to-game" onclick="window.location.href='game.html'">Back to Map</button>
+
+  <h1 class="game-title" style="margin-top: 120px; text-align: center;">Lesson 06: Buddhism</h1>
+
+  <div id="micro-lessons">
+    <div class="micro-lesson" id="micro-lesson-1" onclick="startTopicQuiz(1)"><h3>1. Siddhartha</h3><p>The Path to Enlightenment</p></div>
+    <div class="micro-lesson" id="micro-lesson-2" onclick="startTopicQuiz(2)"><h3>2. Four Noble Truths</h3><p>The Nature of Suffering</p></div>
+    <div class="micro-lesson" id="micro-lesson-3" onclick="startTopicQuiz(3)"><h3>3. Eightfold Path</h3><p>The Middle Way</p></div>
+    <div class="micro-lesson" id="micro-lesson-4" onclick="startTopicQuiz(4)"><h3>4. Nirvana</h3><p>Breaking the Cycle</p></div>
+    <div class="micro-lesson" id="micro-lesson-5" onclick="startTopicQuiz(5)"><h3>5. Zen & Mindfulness</h3><p>The Present Moment</p></div>
+  </div>
+
+  <div id="quiz-overlay">
+    <div id="quiz-box">
+      <button id="quit-quiz" onclick="quitQuiz()">✕</button>
+      <h2 id="question-text">Question Loading...</h2>
+      <div id="answer-buttons"></div>
+      <p id="quiz-progress" style="color: #666; font-weight: bold;">0/15 Correct</p>
+    </div>
+  </div>
+
+  <div id="lights">
+    <div class="light" id="light-1"></div><div class="light" id="light-2"></div>
+    <div class="light" id="light-3"></div><div class="light" id="light-4"></div>
+    <div class="light" id="light-5"></div>
+  </div>
+  
+  <img id="luce" src="assets/luce/luce-neutral.png" alt="Luce" style="display:block; margin: 0 auto 40px; width: 140px;">
+  <script>
+    const banks = {
+      1: [
+        {q:"Who was the original Buddha?", a:"Siddhartha Gautama", opts:["Siddhartha Gautama","Confucius","Laozi","Ashoka"]},
+        {q:"What was his social status?", a:"Prince", opts:["Prince","Merchant","Farmer","Warrior"]},
+        {q:"What did he see outside his palace?", a:"Suffering", opts:["Suffering","Wealth","Gods","War"]},
+        {q:"Siddhartha sought a way to end...", a:"The cycle of rebirth", opts:["The cycle of rebirth","Taxation","Hard work","Hunger"]},
+        {q:"He sat under the ___ tree.", a:"Bodhi", opts:["Bodhi","Oak","Palm","Apple"]},
+        {q:"Buddha means...", a:"Enlightened One", opts:["Enlightened One","God","King","Warrior"]},
+        {q:"He grew up in which country?", a:"India/Nepal", opts:["India/Nepal","China","Japan","Greece"]},
+        {q:"He rejected extreme ___.", a:"Self-denial", opts:["Self-denial","Eating","Thinking","Talking"]},
+        {q:"The Middle Way is between...", a:"Luxury and Poverty", opts:["Luxury and Poverty","War and Peace","Life and Death","Truth and Lies"]},
+        {q:"He was born in the ___ century BC.", a:"6th", opts:["6th","1st","10th","12th"]},
+        {q:"What was his first sermon called?", a:"Turning the Wheel", opts:["Turning the Wheel","The Mountain View","The Silent Path","The Final Law"]},
+        {q:"His father wanted him to be a...", a:"Great King", opts:["Great King","Farmer","Priest","Slave"]},
+        {q:"He spent ___ years as a wanderer.", a:"6", opts:["6","1","10","20"]},
+        {q:"Enlightenment is reached through...", a:"Meditation", opts:["Meditation","Money","War","Magic"]},
+        {q:"He taught for how many years?", a:"45", opts:["45","5","10","80"]}
+      ],
+      2: [
+        {q:"What is 'Dukkha'?", a:"Suffering/Discontent", opts:["Suffering/Discontent","Joy","Money","Fate"]},
+        {q:"The cause of suffering is...", a:"Cravings/Attachment", opts:["Cravings/Attachment","Bad luck","The gods","Nature"]},
+        {q:"Can suffering be ended?", a:"Yes", opts:["Yes","No","Maybe","Only for gods"]},
+        {q:"The 4th Truth points to...", a:"The Eightfold Path", opts:["The Eightfold Path","The King","The Sea","The Cave"]},
+        {q:"Life is ___.", a:"Impermanent", opts:["Impermanent","Eternal","A mistake","A dream"]},
+        {q:"Attachment to ___ causes pain.", a:"Material things", opts:["Material things","Truth","Air","Logic"]},
+        {q:"'Tanha' refers to...", a:"Thirst/Desire", opts:["Thirst/Desire","Hunger","Fear","Sleep"]},
+        {q:"Ending desire leads to...", a:"Peace", opts:["Peace","Power","Gold","More desire"]},
+        {q:"Dukkha is a ___ of existence.", a:"Fact", opts:["Fact","Choice","Mistake","Ghost"]},
+        {q:"The Four Noble Truths act like a...", a:"Medical diagnosis", opts:["Medical diagnosis","Law book","Map","Song"]},
+        {q:"Is suffering the same as pain?", a:"No, it is deeper", opts:["No, it is deeper","Yes","It is a choice","No"]},
+        {q:"Does Buddhism seek to end life?", a:"No, just suffering", opts:["No, just suffering","Yes","Only for some","Maybe"]},
+        {q:"We suffer because we want things to...", a:"Stay the same", opts:["Stay the same","Change","Explode","Be free"]},
+        {q:"The Noble Truths were taught in...", a:"Sarnath", opts:["Sarnath","Athens","Rome","Tokyo"]},
+        {q:"The First Truth says birth and death are...", a:"Dukkha", opts:["Dukkha","Joyful","Nothing","Luck"]}
+      ],
+      3: [
+        {q:"The Eightfold Path is a...", a:"Guide for living", opts:["Guide for living","Set of rules","List of gods","Map of India"]},
+        {q:"'Right View' means...", a:"Understanding the Truths", opts:["Understanding the Truths","Having good eyes","Seeing spirits","Being rich"]},
+        {q:"'Right Livelihood' means...", a:"Ethical work", opts:["Ethical work","High salary","Working hard","No work"]},
+        {q:"'Right Mindfulness' means...", a:"Being aware", opts:["Being aware","Thinking hard","Memorizing","Dreaming"]},
+        {q:"It is symbolized by a...", a:"Wheel", opts:["Wheel","Sword","Cross","Lotus"]},
+        {q:"Does it require 'Right Speech'?", a:"Yes", opts:["Yes","No"]},
+        {q:"'Right Action' means avoiding...", a:"Harming others", opts:["Harming others","Walking","Working","Sleeping"]},
+        {q:"'Right Effort' is about...", a:"Mental discipline", opts:["Mental discipline","Lifting weights","Running","Studying math"]},
+        {q:"'Right Concentration' involves...", a:"Meditation", opts:["Meditation","Reading","Fighting","Talking"]},
+        {q:"The path is split into how many areas?", a:"3 (Wisdom, Ethics, Focus)", opts:["3 (Wisdom, Ethics, Focus)","8","2","5"]},
+        {q:"Does it require 'Right Thought'?", a:"Yes", opts:["Yes","No"]},
+        {q:"It is called the 'Middle ___'.", a:"Way", opts:["Way","Door","Gate","Wall"]},
+        {q:"It aims to eliminate...", a:"Ignorance", opts:["Ignorance","Wealth","Speed","Life"]},
+        {q:"Right Speech excludes...", a:"Lying and gossip", opts:["Lying and gossip","Singing","Whispering","Praying"]},
+        {q:"It is the ___ to Nirvana.", a:"Roadmap", opts:["Roadmap","End","Obstacle","Enemy"]}
+      ],
+      4: [
+        {q:"Nirvana means...", a:"Blowing out (flame)", opts:["Blowing out (flame)","Paradise","Heaven","Power"]},
+        {q:"It is the end of...", a:"Samsara", opts:["Samsara","History","The world","The sun"]},
+        {q:"'Samsara' is the cycle of...", a:"Rebirth", opts:["Rebirth","The seasons","Day and night","The king"]},
+        {q:"Is Nirvana a physical place?", a:"No", opts:["No","Yes","Only on a mountain","In the clouds"]},
+        {q:"It is a state of perfect...", a:"Peace", opts:["Peace","Sleep","Power","Wealth"]},
+        {q:"Karma refers to...", a:"Action and reaction", opts:["Action and reaction","Luck","Fate","Magic"]},
+        {q:"Positive actions lead to...", a:"Better rebirth", opts:["Better rebirth","Gold","A palace","Nothing"]},
+        {q:"To reach Nirvana, one must end...", a:"Karma", opts:["Karma","Thinking","Eating","Working"]},
+        {q:"Is Nirvana the same as Heaven?", a:"No", opts:["No","Yes"]},
+        {q:"It is the extinction of...", a:"The Three Fires", opts:["The Three Fires","Life","The Sun","The Body"]},
+        {q:"The Three Fires are Greed, Hatred, and...", a:"Delusion", opts:["Delusion","Love","Hunger","Fear"]},
+        {q:"Nirvana is often described as...", a:"Unconditioned", opts:["Unconditioned","Cold","Loud","Heavy"]},
+        {q:"One who reaches Nirvana is an...", a:"Arhat", opts:["Arhat","King","Ghost","Shadow"]},
+        {q:"Nirvana is reached through...", a:"Wisdom", opts:["Wisdom","Prayer","Money","Birth"]},
+        {q:"It is the liberation from...", a:"Suffering", opts:["Suffering","The law","The family","The body"]}
+      ],
+      5: [
+        {q:"Mindfulness means being in the...", a:"Present", opts:["Present","Past","Future","Library"]},
+        {q:"Zen Buddhism focuses on...", a:"Direct experience", opts:["Direct experience","Books","Laws","Wars"]},
+        {q:"A 'Koan' is a...", a:"Paradoxical riddle", opts:["Paradoxical riddle","Sword","Type of food","Temple"]},
+        {q:"Zazen is a form of...", a:"Seated meditation", opts:["Seated meditation","Martial arts","Cooking","Singing"]},
+        {q:"Zen started in which country?", a:"China/Japan", opts:["China/Japan","India","Greece","Italy"]},
+        {q:"It emphasizes 'Satori', or...", a:"Sudden insight", opts:["Sudden insight","Long study","A king's decree","A dream"]},
+        {q:"Is ritual important in Zen?", a:"Less than meditation", opts:["Less than meditation","Yes, it's #1","No, never","Only for kings"]},
+        {q:"'The sound of one hand clapping' is a...", a:"Koan", opts:["Koan","Song","Joke","Lie"]},
+        {q:"Mindfulness helps reduce...", a:"Stress", opts:["Stress","Money","Friendship","Intelligence"]},
+        {q:"In Zen, truth is found...", a:"Beyond words", opts:["Beyond words","In dictionaries","In the news","On TV"]},
+        {q:"Zen masters use ___ to teach.", a:"Simple tasks", opts:["Simple tasks","Long lectures","Exams","Speeches"]},
+        {q:"The 'Mindful' person is...", a:"Aware of sensations", opts:["Aware of sensations","Distracted","Sleeping","Angry"]},
+        {q:"Is Zen a philosophy or religion?", a:"Both", opts:["Both","Only religion","Only math","Neither"]},
+        {q:"Tea ceremonies are part of...", a:"Zen culture", opts:["Zen culture","Stoicism","Buddhism","Logic"]},
+        {q:"Zen seeks the '___ mind'.", a:"Beginner's", opts:["Beginner's","Old","Expert's","Fast"]}
+      ]
+    };
+
+    let curTopic = 1, queue = [], correct = 0, currentQuizNum = 0;
+
+    window.onload = () => {
+      const savedProgress = parseInt(localStorage.getItem("lesson6_progress")) || 1;
+      curTopic = savedProgress;
+      for(let i=1; i<=5; i++) {
+        if(localStorage.getItem(`lesson6_light${i}`) === "on") {
+          document.getElementById(`light-${i}`).style.backgroundColor = "#ffeb3b";
+          document.getElementById(`light-${i}`).style.boxShadow = "0 0 15px #ffeb3b";
+          document.getElementById(`micro-lesson-${i}`).classList.add("completed");
+          if(curTopic <= i) curTopic = i + 1;
+        }
+      }
+    };
+
+    function startTopicQuiz(n) {
+      if(localStorage.getItem(`lesson6_light${n}`) !== "on" && n !== curTopic) {
+          alert("Topic Locked!"); return;
+      }
+      currentQuizNum = n;
+      queue = [...banks[n]]; correct = 0;
+      document.getElementById("quiz-overlay").style.display = "flex";
+      showQ();
+    }
+
+    function showQ() {
+      if(queue.length === 0) return finish();
+      const d = queue[0];
+      document.getElementById("question-text").innerText = d.q;
+      document.getElementById("quiz-progress").innerText = `${correct}/15 Correct`;
+      const box = document.getElementById("answer-buttons"); box.innerHTML = "";
+      
+      const shuffledOpts = [...d.opts].sort(() => Math.random() - 0.5);
+
+      shuffledOpts.forEach(o => {
+        const b = document.createElement("button"); b.className="answer-btn"; b.innerText=o;
+        b.onclick = () => {
+          if(o === d.a) { queue.shift(); correct++; } 
+          else { alert("❌ Wrong! Pushed to end."); queue.push(queue.shift()); }
+          showQ();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function finish() {
+      localStorage.setItem(`lesson6_light${currentQuizNum}`, "on");
+      if(currentQuizNum === curTopic) {
+          curTopic++;
+          localStorage.setItem("lesson6_progress", curTopic);
+      }
+      if(currentQuizNum === 5) {
+          localStorage.setItem("unlockedLesson", 7); // Unlocks Descartes
+          alert("🎉 BUDDHISM MASTERED! Lesson 07 (Descartes) is now unlocked.");
+      } else {
+          alert("✨ Topic Mastered!");
+      }
+      document.getElementById("quiz-overlay").style.display = "none";
+      location.reload();
+    }
+
+    function quitQuiz() { if(confirm("Quit?")) document.getElementById("quiz-overlay").style.display="none"; }
+  </script>
+
+  <audio id="buddhist-audio" loop>
+  <source src="buddhism.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const chantAudio = document.getElementById('buddhist-audio');
+
+  // Music starts on the first click (e.g., when they start the quiz)
+  window.addEventListener('click', () => {
+    if (chantAudio.paused) {
+      chantAudio.volume = 0.4; // 40% volume for a peaceful background
+      chantAudio.play();
+      console.log("Buddhist chant started.");
+    }
+  }, { once: true });
+</script>
+</body>
+</html>

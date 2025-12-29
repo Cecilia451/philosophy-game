@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 03 - Plato</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Plato Purple Theme */
+  #return-to-game { 
+    position: fixed; top: 40px; left: 20px; z-index: 1000; 
+    padding: 12px 20px; border-radius: 12px; background: #9575cd; 
+    border: none; font-weight: bold; cursor: pointer; color: white; box-shadow: 0 4px #673ab7; 
+  }
+  #return-to-game:active { transform: translateY(2px); box-shadow: 0 2px #673ab7; }
+
+  #quiz-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.95); display: none; justify-content: center; 
+    align-items: center; z-index: 2000; 
+  }
+  #quiz-box { 
+    background: white; padding: 30px; border-radius: 24px; 
+    width: 90%; max-width: 450px; text-align: center; position: relative; 
+  }
+  #quit-quiz { position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 28px; cursor: pointer; color: #bbb; }
+
+  .answer-btn { 
+    display: block; width: 100%; margin: 12px 0; padding: 18px; 
+    border: 2px solid #e5e5e5; border-radius: 16px; font-weight: bold; 
+    cursor: pointer; transition: 0.2s; font-size: 1rem; 
+  }
+  .answer-btn:hover { background: #f3e5f5; border-color: #9575cd; }
+
+  #lights { display: flex; justify-content: center; gap: 15px; margin: 30px 0; }
+  .light { width: 25px; height: 25px; border-radius: 50%; background: #333; border: 3px solid #111; transition: 0.5s; }
+
+  .micro-lesson.completed { border-color: #4caf50; background-color: #e8f5e9; position: relative; }
+  .micro-lesson.completed::after { content: "✅"; position: absolute; top: 10px; right: 10px; }
+</style>
+</head>
+<body>
+  <button id="return-to-game" onclick="window.location.href='game.html'">Back to Map</button>
+
+  <h1 class="game-title" style="margin-top: 120px; text-align: center;">Lesson 03: Plato</h1>
+
+  <div id="micro-lessons">
+    <div class="micro-lesson" id="micro-lesson-1" onclick="startTopicQuiz(1)"><h3>1. The Cave</h3><p>Shadows vs Reality</p></div>
+    <div class="micro-lesson" id="micro-lesson-2" onclick="startTopicQuiz(2)"><h3>2. Theory of Forms</h3><p>The Perfect World</p></div>
+    <div class="micro-lesson" id="micro-lesson-3" onclick="startTopicQuiz(3)"><h3>3. The Tripartite Soul</h3><p>Reason, Spirit, Appetite</p></div>
+    <div class="micro-lesson" id="micro-lesson-4" onclick="startTopicQuiz(4)"><h3>4. The Republic</h3><p>The Ideal State</p></div>
+    <div class="micro-lesson" id="micro-lesson-5" onclick="startTopicQuiz(5)"><h3>5. Philosopher Kings</h3><p>Wisdom to Rule</p></div>
+  </div>
+
+  <div id="quiz-overlay">
+    <div id="quiz-box">
+      <button id="quit-quiz" onclick="quitQuiz()">✕</button>
+      <h2 id="question-text">Question Loading...</h2>
+      <div id="answer-buttons"></div>
+      <p id="quiz-progress" style="color: #666; font-weight: bold;">0/15 Correct</p>
+    </div>
+  </div>
+
+  <div id="lights">
+    <div class="light" id="light-1"></div><div class="light" id="light-2"></div>
+    <div class="light" id="light-3"></div><div class="light" id="light-4"></div>
+    <div class="light" id="light-5"></div>
+  </div>
+  
+  <img id="luce" src="assets/luce/luce-neutral.png" alt="Luce" style="display:block; margin: 0 auto 40px; width: 140px;">
+  <script>
+    const banks = {
+      1: [
+        {q:"In the Cave, prisoners see...", a:"Shadows", opts:["Shadows","The Sun","Books","Ghosts"]},
+        {q:"The Cave represents...", a:"Ignorance", opts:["Ignorance","Wisdom","A house","The moon"]},
+        {q:"What happens when a prisoner leaves?", a:"Blinded by light", opts:["Blinded by light","He dies","He falls","He sleeps"]},
+        {q:"The Sun represents...", a:"The Good", opts:["The Good","Fire","Gold","Danger"]},
+        {q:"Do others believe the escaped man?", a:"No, they mock him", opts:["No, they mock him","Yes instantly","They kill him","They sleep"]},
+        {q:"What are the shadows cast by?", a:"Puppets and fire", opts:["Puppets and fire","Monsters","Gods","The sun"]},
+        {q:"Education is the turn toward...", a:"The Light", opts:["The Light","The Dark","Money","Power"]},
+        {q:"Reality is outside the...", a:"Cave", opts:["Cave","City","Book","Mind"]},
+        {q:"The shadows are...", a:"Illusion", opts:["Illusion","Truth","Math","Colors"]},
+        {q:"Who wrote the Allegory of the Cave?", a:"Plato", opts:["Plato","Socrates","Aristotle","Luce"]},
+        {q:"The cave is a metaphor for...", a:"The Senses", opts:["The Senses","Reason","Math","Heaven"]},
+        {q:"The chains represent...", a:"Limiting beliefs", opts:["Limiting beliefs","Steel","Laws","Guilt"]},
+        {q:"Is the return to the cave easy?", a:"No, it is difficult", opts:["No, it is difficult","Yes","It is fun","It is instant"]},
+        {q:"Plato says most people are...", a:"In the cave", opts:["In the cave","Wise","Kings","Dead"]},
+        {q:"The prisoner is freed by...", a:"Philosophy", opts:["Philosophy","Force","Luck","Money"]}
+      ],
+      2: [
+        {q:"The Forms are...", a:"Perfect blueprints", opts:["Perfect blueprints","Physical objects","Mistakes","Dreams"]},
+        {q:"Where do Forms exist?", a:"Non-physical realm", opts:["Non-physical realm","In the cave","In the sky","In the brain"]},
+        {q:"A physical chair is a...", a:"Copy of a Form", opts:["Copy of a Form","Perfect thing","God","Lie"]},
+        {q:"Forms are perceived by...", a:"Reason", opts:["Reason","Sight","Touch","Hearing"]},
+        {q:"Physical things are...", a:"Changing", opts:["Changing","Eternal","Perfect","Forms"]},
+        {q:"The highest Form is...", a:"The Good", opts:["The Good","The Circle","The Human","The God"]},
+        {q:"Forms are...", a:"Eternal", opts:["Eternal","Temporary","Small","False"]},
+        {q:"Mathematics is close to...", a:"The Forms", opts:["The Forms","The Cave","Art","Nature"]},
+        {q:"Can we see a Form?", a:"No, only think it", opts:["No, only think it","Yes with a lens","Yes in dreams","Yes in water"]},
+        {q:"Plato's view is called...", a:"Idealism", opts:["Idealism","Materialism","Nihilism","Skepticism"]},
+        {q:"Is there a Form for 'Beauty'?", a:"Yes", opts:["Yes","No"]},
+        {q:"The world of Forms is...", a:"True Reality", opts:["True Reality","A lie","A cave","A dream"]},
+        {q:"Are Forms multiple or single?", a:"One single essence", opts:["One single essence","Many versions","Infinite","Two"]},
+        {q:"Material things 'participate' in...", a:"Forms", opts:["Forms","The Sun","The Ground","Matter"]},
+        {q:"A Form is never...", a:"Decaying", opts:["Decaying","Perfect","True","Real"]}
+      ],
+      3: [
+        {q:"The 'Charioteer' represents...", a:"Reason", opts:["Reason","Emotion","Desire","Fear"]},
+        {q:"The 'Black Horse' is...", a:"Appetite", opts:["Appetite","Logic","Spirit","Will"]},
+        {q:"The 'White Horse' is...", a:"Spirit", opts:["Spirit","Hunger","Reason","Math"]},
+        {q:"Appetite seeks...", a:"Pleasure", opts:["Pleasure","Justice","Truth","War"]},
+        {q:"Spirit seeks...", a:"Honor", opts:["Honor","Food","Math","Money"]},
+        {q:"Reason should...", a:"Lead the chariot", opts:["Lead the chariot","Follow the horses","Be ignored","Sleep"]},
+        {q:"Justice in the soul is...", a:"Balance", opts:["Balance","Fighting","Power","Wealth"]},
+        {q:"The Chariot metaphor is from...", a:"Phaedrus", opts:["Phaedrus","The Republic","Laws","Apology"]},
+        {q:"Spirit is located in the...", a:"Chest", opts:["Chest","Head","Stomach","Feet"]},
+        {q:"Appetite is located in the...", a:"Stomach", opts:["Stomach","Head","Heart","Arms"]},
+        {q:"Reason is located in the...", a:"Head", opts:["Head","Heart","Liver","Hands"]},
+        {q:"Conflict happens when...", a:"Parts disagree", opts:["Parts disagree","We sleep","We eat","We die"]},
+        {q:"A balanced soul is...", a:"Virtuous", opts:["Virtuous","Rich","Fast","Loud"]},
+        {q:"Which part is 'Logistikon'?", a:"Reason", opts:["Reason","Hunger","Anger","Fear"]},
+        {q:"Plato's soul has how many parts?", a:"Three", opts:["Three","Two","Five","One"]}
+      ],
+      4: [
+        {q:"What is the 'Ideal State'?", a:"The Republic", opts:["The Republic","Athens","The Cave","Utopia"]},
+        {q:"The lowest class is the...", a:"Producers", opts:["Producers","Guardians","Kings","Slaves"]},
+        {q:"The soldiers are called...", a:"Auxiliaries", opts:["Auxiliaries","Kings","Farmers","Cooks"]},
+        {q:"Society should be based on...", a:"Justice", opts:["Justice","Wealth","Votes","War"]},
+        {q:"Plato disliked...", a:"Democracy", opts:["Democracy","Kings","Laws","Music"]},
+        {q:"The rulers are...", a:"Guardians", opts:["Guardians","Bankers","Artists","Farmers"]},
+        {q:"Women in the Republic...", a:"Could be Guardians", opts:["Could be Guardians","Stayed home","Were slaves","Were queens"]},
+        {q:"Education in the state...", a:"Is strictly controlled", opts:["Is strictly controlled","Is for no one","Is only math","Is free play"]},
+        {q:"Censorship was used on...", a:"Art and Poetry", opts:["Art and Poetry","Math","Cooking","War"]},
+        {q:"The state is like the...", a:"Soul", opts:["Soul","Body","Machine","Tree"]},
+        {q:"Justice in the state is...", a:"Mind your own business", opts:["Mind your own business","Equality","Sharing money","Voting"]},
+        {q:"Which class has 'Wisdom'?", a:"The Rulers", opts:["The Rulers","The Workers","The Soldiers","Everyone"]},
+        {q:"Which class has 'Courage'?", a:"The Auxiliaries", opts:["The Auxiliaries","The Rulers","The Farmers","Children"]},
+        {q:"Which class has 'Moderation'?", a:"All classes", opts:["All classes","Only Rulers","Only Workers","Only Kids"]},
+        {q:"Plato's Republic is a...", a:"Meritocracy", opts:["Meritocracy","Democracy","Anarchy","Theocracy"]}
+      ],
+      5: [
+        {q:"Who should rule?", a:"Philosophers", opts:["Philosophers","Rich men","Strong men","Priests"]},
+        {q:"Philosopher Kings possess...", a:"Wisdom", opts:["Wisdom","Money","Army","Magic"]},
+        {q:"They rule because they saw...", a:"The Good", opts:["The Good","The Gold","The King","The Ghost"]},
+        {q:"Do they want to rule?", a:"No, they are forced", opts:["No, they are forced","Yes, they love power","Yes, for money","No, they are shy"]},
+        {q:"They are trained for...", a:"50 years", opts:["50 years","One week","10 years","Life"]},
+        {q:"They have no private...", a:"Property", opts:["Property","Names","Friends","Books"]},
+        {q:"They live in...", a:"Communality", opts:["Communality","Palaces","Caves","Prisons"]},
+        {q:"Their goal is the...", a:"Common Good", opts:["Common Good","Self interest","Winning wars","Gold"]},
+        {q:"The King must be a...", a:"Philosopher", opts:["Philosopher","General","Priest","Merchant"]},
+        {q:"They see the world's...", a:"True Forms", opts:["True Forms","Shadows","Wealth","Lies"]},
+        {q:"They use ___ to make laws.", a:"Reason", opts:["Reason","Dice","Polls","Fear"]},
+        {q:"The Philosopher King is...", a:"Selfless", opts:["Selfless","Selfish","Evil","Bored"]},
+        {q:"They focus on...", a:"Truth", opts:["Truth","Appearances","Popularity","Tradition"]},
+        {q:"Plato's ideal ruler is...", a:"Wise", opts:["Wise","Cruel","Young","Wealthy"]},
+        {q:"Without wisdom, power is...", a:"Dangerous", opts:["Dangerous","Good","Funny","Easy"]}
+      ]
+    };
+
+    let curTopic = 1, queue = [], correct = 0, currentQuizNum = 0;
+
+    window.onload = () => {
+      const savedProgress = parseInt(localStorage.getItem("lesson3_progress")) || 1;
+      curTopic = savedProgress;
+      for(let i=1; i<=5; i++) {
+        if(localStorage.getItem(`lesson3_light${i}`) === "on") {
+          document.getElementById(`light-${i}`).style.backgroundColor = "#ffeb3b";
+          document.getElementById(`light-${i}`).style.boxShadow = "0 0 15px #ffeb3b";
+          document.getElementById(`micro-lesson-${i}`).classList.add("completed");
+          if(curTopic <= i) curTopic = i + 1;
+        }
+      }
+    };
+
+    function startTopicQuiz(n) {
+      const isFinished = localStorage.getItem(`lesson3_light${n}`) === "on";
+      if (!isFinished && n !== curTopic) return alert("Topic Locked!");
+      
+      currentQuizNum = n;
+      queue = [...banks[n]]; correct = 0;
+      document.getElementById("quiz-overlay").style.display = "flex";
+      showQ();
+    }
+
+    function showQ() {
+      if(queue.length === 0) return finish();
+      const d = queue[0];
+      document.getElementById("question-text").innerText = d.q;
+      document.getElementById("quiz-progress").innerText = `${correct}/15 Correct`;
+      const box = document.getElementById("answer-buttons"); box.innerHTML = "";
+      
+      const shuffledOpts = [...d.opts].sort(() => Math.random() - 0.5);
+
+      shuffledOpts.forEach(o => {
+        const b = document.createElement("button"); b.className="answer-btn"; b.innerText=o;
+        b.onclick = () => {
+          if(o === d.a) { queue.shift(); correct++; } 
+          else { alert("❌ Wrong! Pushed to end."); queue.push(queue.shift()); }
+          showQ();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function finish() {
+      localStorage.setItem(`lesson3_light${currentQuizNum}`, "on");
+      if(currentQuizNum === curTopic) {
+          curTopic++;
+          localStorage.setItem("lesson3_progress", curTopic);
+      }
+      if(currentQuizNum === 5) {
+          localStorage.setItem("unlockedLesson", 4); // Unlocks Aristotle
+          alert("🎉 PLATO MASTERED! Lesson 04 (Aristotle) is now unlocked.");
+      } else {
+          alert("✨ Topic Mastered!");
+      }
+      document.getElementById("quiz-overlay").style.display = "none";
+      location.reload();
+    }
+
+    function quitQuiz() { if(confirm("Quit?")) document.getElementById("quiz-overlay").style.display="none"; }
+  </script>
+
+  <audio id="general-audio" loop>
+  <source src="lesson-general.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const lessonAudio = document.getElementById('general-audio');
+
+  // Music triggers on the first interaction
+  window.addEventListener('click', () => {
+    if (lessonAudio.paused) {
+      lessonAudio.volume = 0.3; // Kept low (30%) so it doesn't distract from reading
+      lessonAudio.play();
+      console.log("General lesson music started.");
+    }
+  }, { once: true });
+</script>
+</body>
+</html>

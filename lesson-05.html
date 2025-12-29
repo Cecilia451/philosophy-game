@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 05 - Stoicism</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Stoic Grey/Stone Theme */
+  #return-to-game { 
+    position: fixed; top: 40px; left: 20px; z-index: 1000; 
+    padding: 12px 20px; border-radius: 12px; background: #78909c; 
+    border: none; font-weight: bold; cursor: pointer; color: white; box-shadow: 0 4px #455a64; 
+  }
+  #return-to-game:active { transform: translateY(2px); box-shadow: 0 2px #455a64; }
+
+  #quiz-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.95); display: none; justify-content: center; 
+    align-items: center; z-index: 2000; 
+  }
+  #quiz-box { 
+    background: white; padding: 30px; border-radius: 24px; 
+    width: 90%; max-width: 450px; text-align: center; position: relative; 
+  }
+  #quit-quiz { position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 28px; cursor: pointer; color: #bbb; }
+
+  .answer-btn { 
+    display: block; width: 100%; margin: 12px 0; padding: 18px; 
+    border: 2px solid #e5e5e5; border-radius: 16px; font-weight: bold; 
+    cursor: pointer; transition: 0.2s; font-size: 1rem; 
+  }
+  .answer-btn:hover { background: #eceff1; border-color: #78909c; }
+
+  #lights { display: flex; justify-content: center; gap: 15px; margin: 30px 0; }
+  .light { width: 25px; height: 25px; border-radius: 50%; background: #333; border: 3px solid #111; transition: 0.5s; }
+
+  .micro-lesson.completed { border-color: #4caf50; background-color: #f1f8e9; position: relative; }
+  .micro-lesson.completed::after { content: "✅"; position: absolute; top: 10px; right: 10px; }
+</style>
+</head>
+<body>
+  <button id="return-to-game" onclick="window.location.href='game.html'">Back to Map</button>
+
+  <h1 class="game-title" style="margin-top: 120px; text-align: center;">Lesson 05: Stoicism</h1>
+
+  <div id="micro-lessons">
+    <div class="micro-lesson" id="micro-lesson-1" onclick="startTopicQuiz(1)"><h3>1. Control</h3><p>Internal vs External</p></div>
+    <div class="micro-lesson" id="micro-lesson-2" onclick="startTopicQuiz(2)"><h3>2. Marcus Aurelius</h3><p>The Philosopher King</p></div>
+    <div class="micro-lesson" id="micro-lesson-3" onclick="startTopicQuiz(3)"><h3>3. Epictetus</h3><p>The Slave Teacher</p></div>
+    <div class="micro-lesson" id="micro-lesson-4" onclick="startTopicQuiz(4)"><h3>4. Amor Fati</h3><p>Love of Fate</p></div>
+    <div class="micro-lesson" id="micro-lesson-5" onclick="startTopicQuiz(5)"><h3>5. Memento Mori</h3><p>Remembering Death</p></div>
+  </div>
+
+  <div id="quiz-overlay">
+    <div id="quiz-box">
+      <button id="quit-quiz" onclick="quitQuiz()">✕</button>
+      <h2 id="question-text">Question Loading...</h2>
+      <div id="answer-buttons"></div>
+      <p id="quiz-progress" style="color: #666; font-weight: bold;">0/15 Correct</p>
+    </div>
+  </div>
+
+  <div id="lights">
+    <div class="light" id="light-1"></div><div class="light" id="light-2"></div>
+    <div class="light" id="light-3"></div><div class="light" id="light-4"></div>
+    <div class="light" id="light-5"></div>
+  </div>
+  
+  <img id="luce" src="assets/luce/luce-neutral.png" alt="Luce" style="display:block; margin: 0 auto 40px; width: 140px;">
+  <script>
+    const banks = {
+      1: [
+        {q:"Stoicism was founded by...", a:"Zeno of Citium", opts:["Zeno of Citium","Socrates","Nietzsche","Luce"]},
+        {q:"What can we control?", a:"Our thoughts/actions", opts:["Our thoughts/actions","The weather","The news","Other people"]},
+        {q:"What should we ignore?", a:"What we can't control", opts:["What we can't control","Our duties","The truth","Everything"]},
+        {q:"Stoicism started in...", a:"Athens", opts:["Athens","Rome","London","Paris"]},
+        {q:"The name comes from 'Stoa', which is a...", a:"Porch", opts:["Porch","Cave","School","Temple"]},
+        {q:"Happiness comes from...", a:"Virtue", opts:["Virtue","Money","Famous friends","Power"]},
+        {q:"Stoics focus on the ___ moment.", a:"Present", opts:["Present","Past","Future","Hidden"]},
+        {q:"Is fear an external or internal event?", a:"Internal", opts:["Internal","External"]},
+        {q:"The goal is 'Ataraxia', meaning...", a:"Tranquility", opts:["Tranquility","War","Wealth","Speed"]},
+        {q:"Stoics value ___ over emotion.", a:"Reason", opts:["Reason","Anger","Sadness","Fear"]},
+        {q:"Is the opinion of others in your control?", a:"No", opts:["No","Yes","Sometimes","If you're rich"]},
+        {q:"Stoicism is a ___ philosophy.", a:"Practical", opts:["Practical","Theoretical","Lazy","Angry"]},
+        {q:"A Stoic person is often...", a:"Calm", opts:["Calm","Loud","Crybaby","Greedy"]},
+        {q:"Wisdom is the ability to...", a:"Distinguish control", opts:["Distinguish control","Fly","Make gold","Read minds"]},
+        {q:"Stoicism says nature is...", a:"Rational", opts:["Rational","Cruel","Empty","Chaotic"]}
+      ],
+      2: [
+        {q:"Marcus Aurelius was a Roman...", a:"Emperor", opts:["Emperor","Slave","Cook","Sailor"]},
+        {q:"He wrote his private notes in...", a:"Meditations", opts:["Meditations","The Republic","Logic","Poems"]},
+        {q:"He believed his life was for...", a:"Serving others", opts:["Serving others","Pleasure","War","Winning"]},
+        {q:"Marcus said: 'The obstacle is the...'", a:"Way", opts:["Way","Problem","End","Enemy"]},
+        {q:"He practiced Stoicism while...", a:"At war", opts:["At war","Sleeping","Eating","Dancing"]},
+        {q:"To Marcus, the mind is a...", a:"Citadel", opts:["Citadel","Prison","Cave","Market"]},
+        {q:"He was known as the last of the...", a:"Five Good Emperors", opts:["Five Good Emperors","Kings","Gods","Heroes"]},
+        {q:"He believed our life is what our ___ make it.", a:"Thoughts", opts:["Thoughts","Money","Enemies","Food"]},
+        {q:"He viewed the world as one...", a:"Organism", opts:["Organism","Machine","War","Chaos"]},
+        {q:"He reminded himself that fame is...", a:"Temporary", opts:["Temporary","Eternal","Vital","Good"]},
+        {q:"Marcus Aurelius died in...", a:"180 AD", opts:["180 AD","50 BC","1000 AD","Yesterday"]},
+        {q:"He said: 'Waste no more time arguing about what a good man should be. ___.'", a:"Be one", opts:["Be one","Write books","Talk about it","Sleep"]},
+        {q:"Did he want to be famous?", a:"No", opts:["No","Yes","Only in Rome","Always"]},
+        {q:"He found peace...", a:"Within himself", opts:["Within himself","In a palace","In Egypt","In gold"]},
+        {q:"His book 'Meditations' was originally...", a:"A diary", opts:["A diary","A law book","A play","A song"]}
+      ],
+      3: [
+        {q:"Epictetus was born as a...", a:"Slave", opts:["Slave","Prince","Soldier","God"]},
+        {q:"He taught that ___ is the only true freedom.", a:"Reason", opts:["Reason","Money","Running","Fighting"]},
+        {q:"His famous work is the...", a:"Enchiridion (Manual)", opts:["Enchiridion (Manual)","Republic","History","Bible"]},
+        {q:"He had a crippled...", a:"Leg", opts:["Leg","Arm","Eye","Ear"]},
+        {q:"He said: 'It’s not what happens, but how you ___.'", a:"React", opts:["React","Run","Cry","Fight"]},
+        {q:"Wealth is not in having great possessions, but in having ___.", a:"Few wants", opts:["Few wants","Many cars","Gold","Power"]},
+        {q:"Epictetus focused on 'Prohairesis', or...", a:"Choice", opts:["Choice","Food","Health","Sleep"]},
+        {q:"He believed we are actors in a...", a:"Play", opts:["Play","War","Dream","Market"]},
+        {q:"Can a prisoner be free according to him?", a:"Yes, mentally", opts:["Yes, mentally","No","Only if rich","Maybe"]},
+        {q:"Who was his most famous admirer?", a:"Marcus Aurelius", opts:["Marcus Aurelius","Nero","Caesar","Luce"]},
+        {q:"He taught that we should not seek things to happen as we want, but ___.", a:"As they do happen", opts:["As they do happen","As we dream","As we fear","Never"]},
+        {q:"If someone insults you, Epictetus says...", a:"You insult yourself by caring", opts:["You insult yourself by caring","Fight them","Cry","Tell a king"]},
+        {q:"Happiness and ___ are the same for him.", a:"Freedom", opts:["Freedom","Money","Power","Beauty"]},
+        {q:"His school was in...", a:"Nicopolis", opts:["Nicopolis","Athens","Rome","Sparta"]},
+        {q:"He didn't write books; his ___ did.", a:"Student (Arrian)", opts:["Student (Arrian)","Wife","Master","Dog"]}
+      ],
+      4: [
+        {q:"Amor Fati means...", a:"Love of fate", opts:["Love of fate","Hate of fate","Fear of fate","No fate"]},
+        {q:"Instead of complaining about bad luck, we should...", a:"Embrace it", opts:["Embrace it","Fight it","Cry","Ignore it"]},
+        {q:"Amor Fati helps us find ___ in suffering.", a:"Strength/Growth", opts:["Strength/Growth","Money","Pain","Lies"]},
+        {q:"Who later popularized this term?", a:"Nietzsche", opts:["Nietzsche","Plato","Socrates","Luce"]},
+        {q:"If you lose your job, Amor Fati says...", a:"It's an opportunity", opts:["It's an opportunity","It's the end","Be angry","Cry"]},
+        {q:"Fate is seen as a ___ force.", a:"Rational/Natural", opts:["Rational/Natural","Evil","Random","Human"]},
+        {q:"Stoics compare life to a...", a:"River", opts:["River","Mountain","Solid rock","Cloud"]},
+        {q:"Accepting fate leads to...", a:"Peace", opts:["Peace","Boredom","Weakness","War"]},
+        {q:"Amor Fati is the opposite of...", a:"Victimhood", opts:["Victimhood","Power","Joy","Virtue"]},
+        {q:"Do Stoics believe in total Free Will?", a:"Only over the mind", opts:["Only over the mind","Yes totally","No","Only for kings"]},
+        {q:"Is fate something to fear?", a:"No", opts:["No","Yes","Only at night","Maybe"]},
+        {q:"Stoics want to live in ___ with nature.", a:"Harmony", opts:["Harmony","Conflict","War","Silence"]},
+        {q:"Amor Fati is about turning poison into...", a:"Medicine", opts:["Medicine","Gold","Food","Water"]},
+        {q:"It is a 'Yes' to...", a:"Everything that happens", opts:["Everything that happens","Only good things","Only bad things","Nothing"]},
+        {q:"Fate is like a ___ we must dance to.", a:"Song", opts:["Song","Prison","Enemy","Problem"]}
+      ],
+      5: [
+        {q:"Memento Mori means...", a:"Remember you will die", opts:["Remember you will die","Live forever","Death is scary","Kill the king"]},
+        {q:"Stoics think about death to...", a:"Appreciate life", opts:["Appreciate life","Be sad","Scare people","Give up"]},
+        {q:"Death is a ___ part of nature.", a:"Natural", opts:["Natural","Evil","Punishment","Mistake"]},
+        {q:"Memento Mori makes our problems feel...", a:"Small", opts:["Small","Huge","Important","Heavy"]},
+        {q:"It helps us stop ___ time.", a:"Wasting", opts:["Wasting","Enjoying","Counting","Buying"]},
+        {q:"Death is the 'Great ___'.", a:"Equalizer", opts:["Equalizer","Enemy","Evil","King"]},
+        {q:"Stoics used ___ to represent Memento Mori.", a:"Skulls", opts:["Skulls","Flowers","Birds","Gold"]},
+        {q:"When you wake up, think: 'I might not...'", a:"See the night", opts:["See the night","Eat breakfast","Run","Sleep"]},
+        {q:"It encourages us to be ___ today.", a:"Virtuous/Kind", opts:["Virtuous/Kind","Rich","Angry","Lazy"]},
+        {q:"Is death within our control?", a:"No", opts:["No","Yes","Only for gods","Maybe"]},
+        {q:"Marcus Aurelius said: 'You could leave life ___.'", a:"Right now", opts:["Right now","In 10 years","Never","Painfully"]},
+        {q:"Memento Mori removes...", a:"Arrogance/Pride", opts:["Arrogance/Pride","Joy","Friendship","Reason"]},
+        {q:"It focuses us on the ___.", a:"Present", opts:["Present","Past","Future","Stars"]},
+        {q:"Stoics say: 'Don't fear death, fear...'", a:"Never having lived", opts:["Never having lived","Spiders","Tax","Pain"]},
+        {q:"Every moment is a gift because it is...", a:"Limited", opts:["Limited","Infinite","Free","Expensive"]}
+      ]
+    };
+
+    let curTopic = 1, queue = [], correct = 0, currentQuizNum = 0;
+
+    window.onload = () => {
+      const savedProgress = parseInt(localStorage.getItem("lesson5_progress")) || 1;
+      curTopic = savedProgress;
+      for(let i=1; i<=5; i++) {
+        if(localStorage.getItem(`lesson5_light${i}`) === "on") {
+          document.getElementById(`light-${i}`).style.backgroundColor = "#ffeb3b";
+          document.getElementById(`light-${i}`).style.boxShadow = "0 0 15px #ffeb3b";
+          document.getElementById(`micro-lesson-${i}`).classList.add("completed");
+          if(curTopic <= i) curTopic = i + 1;
+        }
+      }
+    };
+
+    function startTopicQuiz(n) {
+      if(localStorage.getItem(`lesson5_light${n}`) !== "on" && n !== curTopic) {
+          alert("Topic Locked!"); return;
+      }
+      currentQuizNum = n;
+      queue = [...banks[n]]; correct = 0;
+      document.getElementById("quiz-overlay").style.display = "flex";
+      showQ();
+    }
+
+    function showQ() {
+      if(queue.length === 0) return finish();
+      const d = queue[0];
+      document.getElementById("question-text").innerText = d.q;
+      document.getElementById("quiz-progress").innerText = `${correct}/15 Correct`;
+      const box = document.getElementById("answer-buttons"); box.innerHTML = "";
+      
+      const shuffledOpts = [...d.opts].sort(() => Math.random() - 0.5);
+
+      shuffledOpts.forEach(o => {
+        const b = document.createElement("button"); b.className="answer-btn"; b.innerText=o;
+        b.onclick = () => {
+          if(o === d.a) { queue.shift(); correct++; } 
+          else { alert("❌ Wrong! Pushed to end."); queue.push(queue.shift()); }
+          showQ();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function finish() {
+      localStorage.setItem(`lesson5_light${currentQuizNum}`, "on");
+      if(currentQuizNum === curTopic) {
+          curTopic++;
+          localStorage.setItem("lesson5_progress", curTopic);
+      }
+      if(currentQuizNum === 5) {
+          localStorage.setItem("unlockedLesson", 6); // Unlocks Epicureanism
+          alert("🎉 STOICISM MASTERED! Lesson 06 (Epicureanism) is now unlocked.");
+      } else {
+          alert("✨ Topic Mastered!");
+      }
+      document.getElementById("quiz-overlay").style.display = "none";
+      location.reload();
+    }
+
+    function quitQuiz() { if(confirm("Quit?")) document.getElementById("quiz-overlay").style.display="none"; }
+  </script>
+
+  <audio id="general-audio" loop>
+  <source src="lesson-general.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const lessonAudio = document.getElementById('general-audio');
+
+  // Music triggers on the first interaction
+  window.addEventListener('click', () => {
+    if (lessonAudio.paused) {
+      lessonAudio.volume = 0.3; // Kept low (30%) so it doesn't distract from reading
+      lessonAudio.play();
+      console.log("General lesson music started.");
+    }
+  }, { once: true });
+</script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 07 - Orthodox Philosophy</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Orthodox Gold & Deep Blue Theme */
+  body { background-color: #0f172a; color: white; font-family: 'Inter', sans-serif; }
+  
+  #return-to-game { 
+    position: fixed; top: 40px; left: 20px; z-index: 1000; 
+    padding: 12px 20px; border-radius: 12px; background: #d4af37; 
+    border: none; font-weight: bold; cursor: pointer; color: #1a237e; box-shadow: 0 4px #b8860b; 
+  }
+
+  #micro-lessons { display: flex; flex-direction: column; align-items: center; gap: 15px; margin-top: 20px; }
+  .micro-lesson { 
+    background: #1e293b; border: 2px solid #334155; padding: 20px; width: 85%; 
+    max-width: 500px; border-radius: 16px; cursor: pointer; text-align: center;
+  }
+
+  #quiz-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.95); display: none; justify-content: center; 
+    align-items: center; z-index: 2000; 
+  }
+  #quiz-box { 
+    background: white; padding: 30px; border-radius: 24px; 
+    width: 90%; max-width: 450px; text-align: center; position: relative; color: #333;
+  }
+
+  .answer-btn { 
+    display: block; width: 100%; margin: 12px 0; padding: 18px; 
+    border: 2px solid #e5e5e5; border-radius: 16px; font-weight: bold; 
+    cursor: pointer; transition: 0.2s; font-size: 1rem; color: #333;
+  }
+  .answer-btn:hover { background: #fffde7; border-color: #d4af37; }
+
+  /* Visual Lights for progress */
+  #lights { display: flex; justify-content: center; gap: 15px; margin: 20px 0; }
+  .light { width: 20px; height: 20px; border-radius: 50%; background: #333; border: 2px solid #555; }
+
+  .micro-lesson.completed { border-color: #d4af37; background-color: #2d3748; position: relative; }
+  .micro-lesson.completed::after { content: "☦️"; position: absolute; top: 10px; right: 10px; }
+</style>
+</head>
+<body>
+  <button id="return-to-game" onclick="window.location.href='game.html'">Back to Map</button>
+
+  <h1 style="margin-top: 100px; text-align: center; color: #d4af37;">Lesson 07: Orthodox Philosophy</h1>
+
+  <div id="lights">
+    <div class="light" id="light-1"></div>
+    <div class="light" id="light-2"></div>
+    <div class="light" id="light-3"></div>
+    <div class="light" id="light-4"></div>
+    <div class="light" id="light-5"></div>
+  </div>
+
+  <div id="micro-lessons">
+    <div class="micro-lesson" id="micro-lesson-1" onclick="startTopicQuiz(1)"><h3>1. Apophaticism</h3><p>Knowledge through Negation</p></div>
+    <div class="micro-lesson" id="micro-lesson-2" onclick="startTopicQuiz(2)"><h3>2. Essence vs Energies</h3><p>The Ontological Gap</p></div>
+    <div class="micro-lesson" id="micro-lesson-3" onclick="startTopicQuiz(3)"><h3>3. The Nous</h3><p>The Eye of the Soul</p></div>
+    <div class="micro-lesson" id="micro-lesson-4" onclick="startTopicQuiz(4)"><h3>4. Personhood (Hypostasis)</h3><p>Being as Communion</p></div>
+    <div class="micro-lesson" id="micro-lesson-5" onclick="startTopicQuiz(5)"><h3>5. Anti-Scholasticism</h3><p>Experiential vs Rationalism</p></div>
+  </div>
+
+  <div id="quiz-overlay">
+    <div id="quiz-box">
+      <button onclick="document.getElementById('quiz-overlay').style.display='none'" style="position:absolute; top:10px; right:10px; border:none; background:none; font-size:20px; cursor:pointer;">✕</button>
+      <h3 id="question-text">Question goes here</h3>
+      <p id="quiz-progress" style="color: #d4af37; font-weight: bold;"></p>
+      <div id="answer-buttons"></div>
+    </div>
+  </div>
+
+  <script>
+    const banks = {
+      1: [
+        {q:"Apophatic theology (Via Negativa) means...", a:"Defining what God is not", opts:["Defining what God is not","Defining God through math","God is a concept","God is physical"]},
+        {q:"Why use negation in philosophy?", a:"God exceeds human language", opts:["God exceeds human language","Language is evil","God is a lie","Logic is useless"]},
+        {q:"Apophaticism is the opposite of...", a:"Kataphaticism", opts:["Kataphaticism","Atheism","Logic","Poetry"]},
+        {q:"In Orthodox epistemology, God is...", a:"Beyond comprehension", opts:["Beyond comprehension","A simple idea","A biological entity","A math formula"]},
+        {q:"The 'Cloud of Unknowing' represents...", a:"Divine Mystery", opts:["Divine Mystery","Ignorance","Rain","Confusion"]},
+        {q:"Knowledge of God is a ___ experience.", a:"Mystical", opts:["Mystical","Purely logical","Scientific","Random"]},
+        {q:"Orthodox thinkers believe concepts are...", a:"Icons, not the reality", opts:["Icons, not the reality","The reality itself","Total lies","Useless"]},
+        {q:"Apophaticism protects God's...", a:"Transcendence", opts:["Transcendence","Physicality","History","Name"]},
+        {q:"Is logic enough to know God?", a:"No", opts:["No","Yes"]},
+        {q:"Who is a key figure for Apophatic thought?", a:"Dionysius the Areopagite", opts:["Dionysius the Areopagite","Aristotle","Descartes","Kant"]},
+        {q:"Negation leads to a higher form of...", a:"Affirmation", opts:["Affirmation","Nihilism","Silence","Doubt"]},
+        {q:"In this view, words are...", a:"Limited", opts:["Limited","Infinite","Perfect","Magic"]},
+        {q:"Truth is found in ___ rather than definitions.", a:"Encounter", opts:["Encounter","Dictionaries","Books","Laboratories"]},
+        {q:"Apophaticism avoids making God a ___.", a:"Mental object", opts:["Mental object","Spirit","Creator","Mystery"]},
+        {q:"The 'Darkness' of God is actually...", a:"Blinding Light", opts:["Blinding Light","Evil","Empty","Night"]}
+      ],
+      2: [
+        {q:"The Essence-Energies distinction was defended by...", a:"Gregory Palamas", opts:["Gregory Palamas","Plato","Aquinas","Luce"]},
+        {q:"God's 'Essence' (Ousia) is...", a:"Unknowable and hidden", opts:["Unknowable and hidden","Visible to all","A physical body","The same as energy"]},
+        {q:"God's 'Energies' are...", a:"How He interacts with us", opts:["How He interacts with us","Fake illusions","Created things","Only for angels"]},
+        {q:"The Energies are 'Uncreated', meaning...", a:"They are truly God", opts:["They are truly God","They were made in time","They are static","They are dead"]},
+        {q:"This philosophy solves how a transcendent God can be...", a:"Immanent (Present)", opts:["Immanent (Present)","Absent","Invisible","Human"]},
+        {q:"Seeing the 'Tabor Light' is experiencing God's...", a:"Energies", opts:["Energies","Essence","Shadow","Mind"]},
+        {q:"If we knew God's Essence, we would...", a:"Be God by nature", opts:["Be God by nature","Die instantly","Be bored","Be smart"]},
+        {q:"Energies are like the sun's ___.", a:"Rays", opts:["Rays","Core","Gravity","Distance"]},
+        {q:"Essence is like the sun's ___.", a:"Disk/Center", opts:["Disk/Center","Heat","Light","Shadow"]},
+        {q:"Is there a division in God's being?", a:"No, it is a distinction", opts:["No, it is a distinction","Yes, two gods","Yes, many gods","No"]},
+        {q:"The distinction allows for true ___.", a:"Participation", opts:["Participation","Isolation","Theology","Math"]},
+        {q:"Energies are God's ___ in the world.", a:"Manifestations", opts:["Manifestations","Mistakes","Thoughts","Laws"]},
+        {q:"This view rejects the Western idea of...", a:"Absolute Simplicity", opts:["Absolute Simplicity","The Trinity","Complexity","Nature"]},
+        {q:"Grace is not a 'thing', it is...", a:"God Himself (Energy)", opts:["God Himself (Energy)","A spiritual coin","A feeling","A law"]},
+        {q:"We know God as He is ___ us.", a:"Towards", opts:["Towards","Away from","Under","Inside (Essence)"]}
+      ],
+      3: [
+        {q:"What is the 'Nous'?", a:"The spiritual intellect", opts:["The spiritual intellect","The brain","A dream","A muscle"]},
+        {q:"The Nous is distinct from the...", a:"Rational mind (Dianoia)", opts:["Rational mind (Dianoia)","Body","Spirit","Soul"]},
+        {q:"The function of the Nous is...", a:"Direct perception of truth", opts:["Direct perception of truth","Math","Logic","Memory"]},
+        {q:"A 'darkened' Nous leads to...", a:"Spiritual blindness", opts:["Spiritual blindness","Being smart","Night vision","Sleep"]},
+        {q:"The Nous is purified through...", a:"Prayer and Stillness", opts:["Prayer and Stillness","Reading","Running","Money"]},
+        {q:"Orthodox epistemology is focused on the ___.", a:"Heart", opts:["Heart","Liver","Foot","Brain"]},
+        {q:"The Nous is the ___ of the soul.", a:"Eye", opts:["Eye","Hand","Voice","Ear"]},
+        {q:"True philosophy requires a ___ Nous.", a:"Healed", opts:["Healed","Sharp","Fast","Loud"]},
+        {q:"Rationalism only uses the ___.", a:"Dianoia (Logical mind)", opts:["Dianoia (Logical mind)","Nous","Body","Emotions"]},
+        {q:"The Nous connects man to...", a:"The Divine", opts:["The Divine","The Earth","The Zoo","The State"]},
+        {q:"Is the Nous the same as feelings?", a:"No", opts:["No","Yes"]},
+        {q:"In the 'fall', the Nous was...", a:"Fragmented/Darkened", opts:["Fragmented/Darkened","Deleted","Perfected","Enlarged"]},
+        {q:"Philokalia means...", a:"Love of the Beautiful", opts:["Love of the Beautiful","Love of money","Love of math","Love of war"]},
+        {q:"The 'Watchfulness' of the Nous is...", a:"Nepsis", opts:["Nepsis","Theosis","Logos","Nomos"]},
+        {q:"Wisdom is the state of a ___ Nous.", a:"Clear", opts:["Clear","Heavy","Busy","Sleeping"]}
+      ],
+      4: [
+        {q:"Hypostasis refers to...", a:"Concrete Personhood", opts:["Concrete Personhood","A ghost","A number","An accident"]},
+        {q:"True 'Being' is found in...", a:"Relationship/Communion", opts:["Relationship/Communion","Isolation","Objects","Nature"]},
+        {q:"Personhood is distinct from...", a:"Individualism", opts:["Individualism","God","Nature","History"]},
+        {q:"The Trinity shows that God is ___.", a:"Personal", opts:["Personal","Static","Calculated","Empty"]},
+        {q:"Man is a person when he is in ___.", a:"Love", opts:["Love","Debt","War","Silence"]},
+        {q:"'Ekstasis' means the person...", a:"Goes out to the other", opts:["Goes out to the other","Dies","Sleeps","Hides"]},
+        {q:"Orthodox ontology is...", a:"Personalist", opts:["Personalist","Materialist","Nihilistic","Logical"]},
+        {q:"The person is not a ___ of the group.", a:"Fragment", opts:["Fragment","Leader","Enemy","Slave"]},
+        {q:"Being is 'Koinonia', meaning...", a:"Communion", opts:["Communion","War","Profit","Space"]},
+        {q:"Who is a modern philosopher of Personhood?", a:"John Zizioulas", opts:["John Zizioulas","Aristotle","Descartes","Hume"]},
+        {q:"Is a person defined by their genes?", a:"No, by their relations", opts:["No, by their relations","Yes","Only by their brain","No"]},
+        {q:"God is not a 'Substance' first, but ___.", a:"Father", opts:["Father","Law","Energy","Spirit"]},
+        {q:"Personhood implies ___.", a:"Freedom", opts:["Freedom","Rules","Logic","Fate"]},
+        {q:"To exist as a person is to ___.", a:"Give self", opts:["Give self","Take power","Think alone","Buy things"]},
+        {q:"Orthodoxy rejects the ___ individual.", a:"Autonomous", opts:["Autonomous","Loving","Holy","Living"]}
+      ],
+      5: [
+        {q:"Orthodox philosophy rejects the ___ of the West.", a:"Scholasticism", opts:["Scholasticism","Art","Music","Science"]},
+        {q:"Scholasticism relies too much on...", a:"Deductive Logic", opts:["Deductive Logic","Prayer","Silence","Experience"]},
+        {q:"Knowledge of God is ___ rather than academic.", a:"Therapeutic/Experiential", opts:["Therapeutic/Experiential","Legal","Historical","Military"]},
+        {q:"The 'Latin Captivity' refers to...", a:"Western philosophical influence", opts:["Western philosophical influence","Prison","War","A book"]},
+        {q:"Theology is not a science, but ___.", a:"Vision (Theoria)", opts:["Vision (Theoria)","Math","Politics","History"]},
+        {q:"A 'Theologian' is one who ___ truly.", a:"Prays", opts:["Prays","Reads","Writes","Argues"]},
+        {q:"Reason is the ___ of faith, not the master.", a:"Servant", opts:["Servant","King","Enemy","Goal"]},
+        {q:"Is faith 'blind' or 'experiential'?", a:"Experiential", opts:["Experiential","Blind","Calculated","Logical"]},
+        {q:"Scholasticism tries to ___ God.", a:"Define", opts:["Define","Experience","Love","Hide"]},
+        {q:"Orthodoxy prioritizes the ___ over the abstract.", a:"Concrete/Particular", opts:["Concrete/Particular","Universal","General","Formulaic"]},
+        {q:"The 'Western' error is seen as ___.", a:"Rationalism", opts:["Rationalism","Kindness","Art","Prayer"]},
+        {q:"Truth is a ___ (Christ), not a proposition.", a:"Person", opts:["Person","Sentence","Idea","Number"]},
+        {q:"Orthodox thought is ___ (healing the soul).", a:"Therapeutic", opts:["Therapeutic","Legal","Financial","Political"]},
+        {q:"Knowledge is change of ___ (Metanoia).", a:"Mind/Life", opts:["Mind/Life","Clothes","Books","Language"]},
+        {q:"The 'Mind' must descend into the ___.", a:"Heart", opts:["Heart","Stomach","Ground","Library"]}
+      ]
+    };
+
+    let curTopic = 1, queue = [], correct = 0, currentQuizNum = 0;
+
+    window.onload = () => {
+      const savedProgress = parseInt(localStorage.getItem("lesson7_progress")) || 1;
+      curTopic = savedProgress;
+      for(let i=1; i<=5; i++) {
+        if(localStorage.getItem(`lesson7_light${i}`) === "on") {
+          document.getElementById(`light-${i}`).style.backgroundColor = "#ffeb3b";
+          document.getElementById(`light-${i}`).style.boxShadow = "0 0 15px #ffeb3b";
+          document.getElementById(`micro-lesson-${i}`).classList.add("completed");
+          if(curTopic <= i) curTopic = i + 1;
+        }
+      }
+    };
+
+    function startTopicQuiz(n) {
+      if(localStorage.getItem(`lesson7_light${n}`) !== "on" && n !== curTopic) {
+          alert("Topic Locked!"); return;
+      }
+      currentQuizNum = n;
+      queue = [...banks[n]]; correct = 0;
+      document.getElementById("quiz-overlay").style.display = "flex";
+      showQ();
+    }
+
+    function showQ() {
+      if(queue.length === 0) return finish();
+      const d = queue[0];
+      document.getElementById("question-text").innerText = d.q;
+      document.getElementById("quiz-progress").innerText = `${correct}/15 Correct`;
+      const box = document.getElementById("answer-buttons"); box.innerHTML = "";
+      
+      const shuffledOpts = [...d.opts].sort(() => Math.random() - 0.5);
+
+      shuffledOpts.forEach(o => {
+        const b = document.createElement("button"); b.className="answer-btn"; b.innerText=o;
+        b.onclick = () => {
+          if(o === d.a) { queue.shift(); correct++; } 
+          else { alert("❌ Wrong! Pushed to end."); queue.push(queue.shift()); }
+          showQ();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function finish() {
+      localStorage.setItem(`lesson7_light${currentQuizNum}`, "on");
+      if(currentQuizNum === curTopic) {
+          curTopic++;
+          localStorage.setItem("lesson7_progress", curTopic);
+      }
+      if(currentQuizNum === 5) {
+          localStorage.setItem("unlockedLesson", 8); 
+          alert("🎉 ORTHODOX PHILOSOPHY MASTERED!");
+      } else {
+          alert("✨ Topic Mastered!");
+      }
+      document.getElementById("quiz-overlay").style.display = "none";
+      location.reload();
+    }
+  </script>
+
+  <audio id="orthodox-audio" loop>
+    <source src="orthodox.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const orthodoxAudio = document.getElementById('orthodox-audio');
+    window.addEventListener('click', () => {
+      if (orthodoxAudio.paused) {
+        orthodoxAudio.volume = 0.5;
+        orthodoxAudio.play();
+      }
+    }, { once: true });
+  </script>
+</body>
+</html>

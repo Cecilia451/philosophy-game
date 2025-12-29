@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Philosophy Game</title>
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+<style>
+  #portfolio-reward {
+    display: none; /* Hidden until Lesson 12 is done */
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+    animation: rewardFloat 3s ease-in-out infinite;
+  }
+  .portfolio-link {
+    width: 55px;
+    height: 55px;
+    background: linear-gradient(45deg, #ffd700, #ff8c00);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    text-decoration: none;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+    border: 3px solid #fff;
+    transition: 0.3s;
+  }
+  .portfolio-link:hover { transform: scale(1.1); box-shadow: 0 0 25px rgba(255, 215, 0, 0.9); }
+  .reward-text { color: #ffd700; font-size: 0.75rem; font-weight: bold; margin-top: 8px; text-transform: uppercase; }
+  @keyframes rewardFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+</style>
+</head>
+<body>
+    <h3></h3><br>
+    <h1>Philosophy Lessons</h1>
+    <h6>Click somewhere for the music</h6>
+
+  <div id="lessons">
+      </div>
+
+  <div id="portfolio-reward">
+    <a href="https://cecilia451.github.io/portfolio/" target="_blank" class="portfolio-link">📂</a>
+    <div class="reward-text">Master's Portfolio</div>
+  </div>    
+
+  <img id="luce" src="assets/luce/luce-neutral.png" alt="Luce">
+
+  <script src="game.js"></script>
+
+  <audio id="map-audio" loop>
+  <source src="map.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const mapAudio = document.getElementById('map-audio');
+
+  // Browsers block auto-music. This starts it on the very first click the player makes.
+  window.addEventListener('click', () => {
+    if (mapAudio.paused) {
+      mapAudio.volume = 0.4; // Sets volume to 40% so it's not too loud
+      mapAudio.play();
+      console.log("Map music started.");
+    }
+  }, { once: true });
+</script>
+
+<script>
+  // This runs every time the map loads
+  window.addEventListener('load', () => {
+    // Check if the final topic of the final lesson is finished
+    if (localStorage.getItem("lesson12_light5") === "on") {
+      document.getElementById("portfolio-reward").style.display = "flex";
+    }
+  });
+</script>
+</body>
+
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 04 - Aristotle</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* Aristotle Green Theme */
+  #return-to-game { 
+    position: fixed; top: 40px; left: 20px; z-index: 1000; 
+    padding: 12px 20px; border-radius: 12px; background: #66bb6a; 
+    border: none; font-weight: bold; cursor: pointer; color: white; box-shadow: 0 4px #388e3c; 
+  }
+  #return-to-game:active { transform: translateY(2px); box-shadow: 0 2px #388e3c; }
+
+  #quiz-overlay { 
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.95); display: none; justify-content: center; 
+    align-items: center; z-index: 2000; 
+  }
+  #quiz-box { 
+    background: white; padding: 30px; border-radius: 24px; 
+    width: 90%; max-width: 450px; text-align: center; position: relative; 
+  }
+  #quit-quiz { position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 28px; cursor: pointer; color: #bbb; }
+
+  .answer-btn { 
+    display: block; width: 100%; margin: 12px 0; padding: 18px; 
+    border: 2px solid #e5e5e5; border-radius: 16px; font-weight: bold; 
+    cursor: pointer; transition: 0.2s; font-size: 1rem; 
+  }
+  .answer-btn:hover { background: #e8f5e9; border-color: #66bb6a; }
+
+  #lights { display: flex; justify-content: center; gap: 15px; margin: 30px 0; }
+  .light { width: 25px; height: 25px; border-radius: 50%; background: #333; border: 3px solid #111; transition: 0.5s; }
+
+  .micro-lesson.completed { border-color: #4caf50; background-color: #f1f8e9; position: relative; }
+  .micro-lesson.completed::after { content: "✅"; position: absolute; top: 10px; right: 10px; }
+</style>
+</head>
+<body>
+  <button id="return-to-game" onclick="window.location.href='game.html'">Back to Map</button>
+
+  <h1 class="game-title" style="margin-top: 120px; text-align: center;">Lesson 04: Aristotle</h1>
+
+  <div id="micro-lessons">
+    <div class="micro-lesson" id="micro-lesson-1" onclick="startTopicQuiz(1)"><h3>1. Empiricism</h3><p>Focus on the Physical</p></div>
+    <div class="micro-lesson" id="micro-lesson-2" onclick="startTopicQuiz(2)"><h3>2. The Four Causes</h3><p>Why things exist</p></div>
+    <div class="micro-lesson" id="micro-lesson-3" onclick="startTopicQuiz(3)"><h3>3. The Golden Mean</h3><p>Virtue in Balance</p></div>
+    <div class="micro-lesson" id="micro-lesson-4" onclick="startTopicQuiz(4)"><h3>4. Logic & Syllogism</h3><p>Rules of Thinking</p></div>
+    <div class="micro-lesson" id="micro-lesson-5" onclick="startTopicQuiz(5)"><h3>5. Eudaimonia</h3><p>The Goal of Life</p></div>
+  </div>
+
+  <div id="quiz-overlay">
+    <div id="quiz-box">
+      <button id="quit-quiz" onclick="quitQuiz()">✕</button>
+      <h2 id="question-text">Question Loading...</h2>
+      <div id="answer-buttons"></div>
+      <p id="quiz-progress" style="color: #666; font-weight: bold;">0/15 Correct</p>
+    </div>
+  </div>
+
+  <div id="lights">
+    <div class="light" id="light-1"></div><div class="light" id="light-2"></div>
+    <div class="light" id="light-3"></div><div class="light" id="light-4"></div>
+    <div class="light" id="light-5"></div>
+  </div>
+  
+  <img id="luce" src="assets/luce/luce-neutral.png" alt="Luce" style="display:block; margin: 0 auto 40px; width: 140px;">
+  <script>
+    const banks = {
+      1: [
+        {q:"Aristotle was a student of...", a:"Plato", opts:["Plato","Socrates","Homer","Alexander"]},
+        {q:"Aristotle believed truth is found in...", a:"The physical world", opts:["The physical world","The cave","The sky","Dreams"]},
+        {q:"He is the father of...", a:"Biology", opts:["Biology","Music","Cooking","War"]},
+        {q:"He tutored which famous king?", a:"Alexander the Great", opts:["Alexander the Great","Leonidas","Cyrus","Caesar"]},
+        {q:"Aristotle's school was the...", a:"Lyceum", opts:["Lyceum","Academy","Stoics","Gym"]},
+        {q:"He walked while teaching, called...", a:"Peripatetic", opts:["Peripatetic","Sprinting","Flying","Sitting"]},
+        {q:"Unlike Plato, he valued...", a:"Senses", opts:["Senses","Shadows","Silence","Ghosts"]},
+        {q:"He studied how many constitutions?", a:"158", opts:["158","10","5","500"]},
+        {q:"His focus on observation is...", a:"Empiricism", opts:["Empiricism","Rationalism","Nihilism","Art"]},
+        {q:"He categorized all...", a:"Life forms", opts:["Life forms","Colors","Rocks","Clouds"]},
+        {q:"What is 'Primary Substance'?", a:"Individual things", opts:["Individual things","Ideas","Gods","Water"]},
+        {q:"Knowledge starts with...", a:"Experience", opts:["Experience","Math","Reasoning","Sleep"]},
+        {q:"He wrote 'Politics' and...", a:"Ethics", opts:["Ethics","The Republic","Poems","Music"]},
+        {q:"Aristotle stayed at the Academy for...", a:"20 years", opts:["20 years","1 year","5 years","Life"]},
+        {q:"He believed forms were ___ things.", a:"Inside", opts:["Inside","Outside","Behind","Above"]}
+      ],
+      2: [
+        {q:"The 'Material Cause' is...", a:"What it's made of", opts:["What it's made of","The shape","The maker","The purpose"]},
+        {q:"The 'Formal Cause' is...", a:"The design/shape", opts:["The design/shape","The wood","The builder","The goal"]},
+        {q:"The 'Efficient Cause' is...", a:"The builder/maker", opts:["The builder/maker","The idea","The wood","The use"]},
+        {q:"The 'Final Cause' is...", a:"The purpose/goal", opts:["The purpose/goal","The material","The shape","The tool"]},
+        {q:"Final Cause is also called...", a:"Teleology", opts:["Teleology","Biology","Geology","Logic"]},
+        {q:"An acorn's final cause is...", a:"An oak tree", opts:["An oak tree","To be eaten","To fall","To rot"]},
+        {q:"Which cause is the most important?", a:"Final", opts:["Final","Material","Formal","Efficient"]},
+        {q:"The Four Causes explain...", a:"Change", opts:["Change","Static things","Magic","Dreams"]},
+        {q:"The Efficient cause of a statue is...", a:"The sculptor", opts:["The sculptor","Marble","Beauty","The shape"]},
+        {q:"The Material cause of a table is...", a:"Wood", opts:["Wood","The carpenter","Eating","The design"]},
+        {q:"Aristotle says nature acts with...", a:"Purpose", opts:["Purpose","Luck","Chaos","Malice"]},
+        {q:"Potentially becomes...", a:"Actuality", opts:["Actuality","Nothing","Fear","A Form"]},
+        {q:"Everything has a...", a:"Function", opts:["Function","Price","Name","Color"]},
+        {q:"Matter needs ___ to exist.", a:"Form", opts:["Form","Space","Air","Gold"]},
+        {q:"He calls God the...", a:"Unmoved Mover", opts:["Unmoved Mover","King","Sun","Father"]}
+      ],
+      3: [
+        {q:"The Golden Mean is virtue between...", a:"Two extremes", opts:["Two extremes","Good and Evil","Rich and Poor","Life and Death"]},
+        {q:"Courage is between cowardice and...", a:"Rashness", opts:["Rashness","Kindness","Fear","Speed"]},
+        {q:"Virtue is a...", a:"Habit", opts:["Habit","Gift","Luck","Rule"]},
+        {q:"Too much of a good thing is...", a:"A vice", opts:["A vice","Perfect","Better","Success"]},
+        {q:"Generosity is between stinginess and...", a:"Extravagance", opts:["Extravagance","Poverty","Wealth","Greed"]},
+        {q:"We become virtuous by...", a:"Doing virtuous acts", opts:["Doing virtuous acts","Reading books","Praying","Sleeping"]},
+        {q:"The Mean is different for...", a:"Each person", opts:["Each person","No one","Kings only","Animals"]},
+        {q:"Aristotle's book on virtue is...", a:"Nicomachean Ethics", opts:["Nicomachean Ethics","The Prince","The Laws","Meditations"]},
+        {q:"Virtue is the ___ of the soul.", a:"Excellence", opts:["Excellence","Weight","Color","Debt"]},
+        {q:"Is the Mean always in the middle?", a:"Usually, but relative", opts:["Usually, but relative","Always 50/50","Never","No"]},
+        {q:"The deficiency of courage is...", a:"Cowardice", opts:["Cowardice","Pride","Anger","Lazy"]},
+        {q:"The excess of courage is...", a:"Recklessness", opts:["Recklessness","Wisdom","Safety","Love"]},
+        {q:"Wisdom helps us find the...", a:"Mean", opts:["Mean","Gold","Way home","King"]},
+        {q:"Virtue requires ___ choice.", a:"Deliberate", opts:["Deliberate","Accidental","Forced","Fast"]},
+        {q:"Character is built through...", a:"Repetition", opts:["Repetition","Money","Birth","Study"]}
+      ],
+      4: [
+        {q:"A Syllogism is a form of...", a:"Deductive reasoning", opts:["Deductive reasoning","Guessing","Poetry","Art"]},
+        {q:"'All men are mortal, Socrates is a man...' completes to...", a:"Socrates is mortal", opts:["Socrates is mortal","Socrates is Greek","Socrates is old","He is a god"]},
+        {q:"Logic is a ___ for science.", a:"Tool", opts:["Tool","Obstacle","Story","Enemy"]},
+        {q:"Aristotle's logic work is the...", a:"Organon", opts:["Organon","Piano","The Republic","Physics"]},
+        {q:"Premise + Premise = ...", a:"Conclusion", opts:["Conclusion","Question","Idea","Argument"]},
+        {q:"He identified the 'Law of'...", a:"Non-contradiction", opts:["Non-contradiction","Gravity","Motion","Wealth"]},
+        {q:"A thing cannot be A and Not A at...", a:"The same time", opts:["The same time","Night","All","Sea level"]},
+        {q:"Category error is...", a:"Wrong classification", opts:["Wrong classification","A math mistake","Lying","Falling"]},
+        {q:"Logic helps us avoid...", a:"Fallacies", opts:["Fallacies","Truth","Books","Friends"]},
+        {q:"Inductive logic moves from...", a:"Specific to General", opts:["Specific to General","General to Specific","A to B","Left to Right"]},
+        {q:"Deductive logic moves from...", a:"General to Specific", opts:["General to Specific","Specific to General","Up to Down","None"]},
+        {q:"Aristotle is the father of ___ logic.", a:"Formal", opts:["Formal","Digital","Vague","Informal"]},
+        {q:"A valid argument must have...", a:"True premises", opts:["True premises","Long words","Loud volume","A king's seal"]},
+        {q:"The middle term...", a:"Connects the premises", opts:["Connects the premises","Is the answer","Is a lie","Ends the talk"]},
+        {q:"Logic proves things...", a:"Demonstratively", opts:["Demonstratively","Maybe","With luck","By magic"]}
+      ],
+      5: [
+        {q:"Eudaimonia is often translated as...", a:"Flourishing/Happiness", opts:["Flourishing/Happiness","Sadness","Power","Money"]},
+        {q:"The goal of human life is...", a:"Eudaimonia", opts:["Eudaimonia","War","Art","Eating"]},
+        {q:"It is achieved through...", a:"Reason and Virtue", opts:["Reason and Virtue","Luck","Gold","Sleep"]},
+        {q:"Eudaimonia is an ___ of the soul.", a:"Activity", opts:["Activity","Emotion","Object","Feeling"]},
+        {q:"Can a child be truly Eudaimon?", a:"No, requires a full life", opts:["No, requires a full life","Yes","Only if rich","Maybe"]},
+        {q:"Is Eudaimonia just a feeling?", a:"No, it's a way of living", opts:["No, it's a way of living","Yes","Only when happy","No"]},
+        {q:"We need 'External Goods' like...", a:"Friends and health", opts:["Friends and health","Gold only","Nothing","Magic"]},
+        {q:"Aristotle says man is a ___ animal.", a:"Political", opts:["Political","Wild","Solitary","Fast"]},
+        {q:"We find fulfillment in...", a:"Community", opts:["Community","Caves","War","Silence"]},
+        {q:"The highest activity is...", a:"Contemplation", opts:["Contemplation","Running","Eating","Trading"]},
+        {q:"Eudaimonia is the 'Highest'...", a:"Good", opts:["Good","Mountain","Law","Price"]},
+        {q:"Living well and ___ well.", a:"Doing", opts:["Doing","Thinking","Sleeping","Buying"]},
+        {q:"Does luck play a part?", a:"Yes, a small part", opts:["Yes, a small part","No","It's 100% luck","Yes"]},
+        {q:"Man's unique function is...", a:"Reason", opts:["Reason","Walking","Growth","Eating"]},
+        {q:"Life is a quest for...", a:"Excellence", opts:["Excellence","Pleasure","Power","Safety"]}
+      ]
+    };
+
+    let curTopic = 1, queue = [], correct = 0, currentQuizNum = 0;
+
+    window.onload = () => {
+      const savedProgress = parseInt(localStorage.getItem("lesson4_progress")) || 1;
+      curTopic = savedProgress;
+      for(let i=1; i<=5; i++) {
+        if(localStorage.getItem(`lesson4_light${i}`) === "on") {
+          document.getElementById(`light-${i}`).style.backgroundColor = "#ffeb3b";
+          document.getElementById(`light-${i}`).style.boxShadow = "0 0 15px #ffeb3b";
+          document.getElementById(`micro-lesson-${i}`).classList.add("completed");
+          if(curTopic <= i) curTopic = i + 1;
+        }
+      }
+    };
+
+    function startTopicQuiz(n) {
+      if(localStorage.getItem(`lesson4_light${n}`) !== "on" && n !== curTopic) {
+          alert("Topic Locked!"); return;
+      }
+      currentQuizNum = n;
+      queue = [...banks[n]]; correct = 0;
+      document.getElementById("quiz-overlay").style.display = "flex";
+      showQ();
+    }
+
+    function showQ() {
+      if(queue.length === 0) return finish();
+      const d = queue[0];
+      document.getElementById("question-text").innerText = d.q;
+      document.getElementById("quiz-progress").innerText = `${correct}/15 Correct`;
+      const box = document.getElementById("answer-buttons"); box.innerHTML = "";
+      
+      const shuffledOpts = [...d.opts].sort(() => Math.random() - 0.5);
+
+      shuffledOpts.forEach(o => {
+        const b = document.createElement("button"); b.className="answer-btn"; b.innerText=o;
+        b.onclick = () => {
+          if(o === d.a) { queue.shift(); correct++; } 
+          else { alert("❌ Wrong! Pushed to end."); queue.push(queue.shift()); }
+          showQ();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function finish() {
+      localStorage.setItem(`lesson4_light${currentQuizNum}`, "on");
+      if(currentQuizNum === curTopic) {
+          curTopic++;
+          localStorage.setItem("lesson4_progress", curTopic);
+      }
+      if(currentQuizNum === 5) {
+          localStorage.setItem("unlockedLesson", 5); // Unlocks Stoicism
+          alert("🎉 ARISTOTLE MASTERED! Lesson 05 (Stoicism) is now unlocked.");
+      } else {
+          alert("✨ Topic Mastered!");
+      }
+      document.getElementById("quiz-overlay").style.display = "none";
+      location.reload();
+    }
+
+    function quitQuiz() { if(confirm("Quit?")) document.getElementById("quiz-overlay").style.display="none"; }
+  </script>
+
+  <audio id="general-audio" loop>
+  <source src="lesson-general.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  const lessonAudio = document.getElementById('general-audio');
+
+  // Music triggers on the first interaction
+  window.addEventListener('click', () => {
+    if (lessonAudio.paused) {
+      lessonAudio.volume = 0.3; // Kept low (30%) so it doesn't distract from reading
+      lessonAudio.play();
+      console.log("General lesson music started.");
+    }
+  }, { once: true });
+</script>
+</body>
+</html>
